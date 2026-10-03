@@ -122,7 +122,7 @@ def get_preset_examples() -> Dict[str, Dict[str, any]]:
             "module": "mutation",
             "type": "Pathogenic Variant",
             "description": "Famous ClinVar Pathogenic variant (ClinVar VCV000017646) disrupting the RING finger zinc-binding domain of BRCA1.",
-            "position": 61,
+            "position": 181,
             "ref_base": "T",
             "alt_base": "G",
             "sequence": (
