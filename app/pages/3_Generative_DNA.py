@@ -12,6 +12,7 @@ from app.components import (
     get_preset_examples,
     load_custom_css,
     render_colored_sequence,
+    render_dual_strand_dna,
     render_explanation_box,
     render_header,
 )
@@ -120,6 +121,9 @@ if st.button("✨ Synthesize Sequences", type="primary"):
     st.markdown("#### 🔬 Inspect Generated Sequences")
     for row in generated_records[:3]:
         with st.expander(f"Inspect {row['ID']} (Length: {row['Length (bp)']} bp | GC: {row['GC Content (%)']}%)"):
+            st.markdown("<b>Dual-Strand Complementary Pairing (First 60 bp):</b>", unsafe_allow_html=True)
+            st.markdown(render_dual_strand_dna(row["Sequence"], max_display=60), unsafe_allow_html=True)
+            st.markdown("<b>Full Sequence:</b>", unsafe_allow_html=True)
             st.markdown(render_colored_sequence(row["Sequence"]), unsafe_allow_html=True)
 
     # Plain Language Summary

@@ -1,6 +1,6 @@
 """
 GenomeLens - Module 4: Antimicrobial Resistance (AMR) Detector
-Scans bacterial DNA sequences for antibiotic resistance genes using NCBI AMRFinder / CARD reference data.
+Scans bacterial DNA sequences for antibiotic resistance genes with Clinical Pharmacology & Therapeutic Guidance.
 """
 
 import pandas as pd
@@ -8,8 +8,11 @@ import plotly.express as px
 import streamlit as st
 
 from app.components import (
+    DISEASE_KNOWLEDGE_BASE,
     get_preset_examples,
     load_custom_css,
+    render_clinical_disease_dossier,
+    render_dual_strand_dna,
     render_explanation_box,
     render_header,
 )
@@ -21,8 +24,8 @@ load_custom_css()
 
 render_header(
     title="Module 4: Antimicrobial Resistance (AMR) Detector",
-    subtitle="Identifies acquired resistance genes, antibiotic drug classes, and locus coordinates in bacterial contigs using NCBI AMRFinder reference models.",
-    badge_text="Module 4 • AMR Surveillance",
+    subtitle="Identifies acquired resistance genes, antibiotic drug families, and locus coordinates in bacterial contigs using NCBI AMRFinder reference models.",
+    badge_text="Module 4 • AMR Surveillance + Clinical Pharmacology",
 )
 
 
@@ -35,18 +38,16 @@ detector = get_amr_detector()
 presets = get_preset_examples()
 
 # Preset Example Selector
-st.markdown("#### 🚀 Quick-Load Bacterial Presets")
+st.markdown("#### 🚀 Quick-Load Bacterial Pathogen Presets")
 col1, col2, col3 = st.columns(3)
 
-if col1.button("📌 Load: blaTEM-1 (Ampicillin Resistance)"):
+if col1.button("📌 Load: blaTEM-1 (Ampicillin Resistance)", key="btn_m4_tem"):
     st.session_state["m4_input"] = presets["Bacterial AMR: blaTEM-1 (Ampicillin Resistance)"]["sequence"]
-if col2.button("📌 Load: mecA (MRSA Methicillin Resistance)"):
-    # Load mecA sequence from core database
+if col2.button("📌 Load: mecA (MRSA Methicillin Resistance)", key="btn_m4_mec"):
     mec_entry = next((r for r in detector.references if r["id"] == "mecA"), None)
     if mec_entry:
         st.session_state["m4_input"] = mec_entry["sequence"]
-if col3.button("📌 Load: Negative Control (Housekeeping DNA)"):
-    # Clean non-resistance bacterial DNA
+if col3.button("📌 Load: Housekeeping DNA (Negative Control)", key="btn_m4_ctrl"):
     st.session_state["m4_input"] = "ATGCGTACCGATCGATCGTACGATCGATCGATCGTACGATCGATC" * 6
 
 default_seq = st.session_state.get(
@@ -55,7 +56,7 @@ default_seq = st.session_state.get(
 )
 
 st.markdown("---")
-input_dna = st.text_area("Input Bacterial DNA Contig (or paste multi-line FASTA):", value=default_seq, height=140)
+input_dna = st.text_area("Input Bacterial DNA Contig (or paste multi-line FASTA):", value=default_seq, height=130, key="txt_amr_seq")
 
 # Optional file uploader
 uploaded_file = st.file_uploader("Or upload a Bacterial FASTA (.fasta, .fna, .txt):", type=["fasta", "fna", "txt"])
@@ -67,12 +68,12 @@ if uploaded_file is not None:
         st.info(f"Loaded bacterial record: {parsed[0][0]} ({len(input_dna)} bp)")
 
 # Scanner Controls
-st.markdown("### ⚙️ Detection Thresholds")
+st.markdown("### ⚙️ Surveillance Thresholds")
 c_col1, c_col2 = st.columns(2)
 min_identity = c_col1.slider("Minimum Alignment Identity Threshold (%):", min_value=50.0, max_value=100.0, value=70.0, step=5.0)
 check_rev = c_col2.checkbox("Scan Both Strands (Forward & Reverse Complement)", value=True)
 
-if st.button("🛡️ Scan for Resistance Genes", type="primary"):
+if st.button("🛡️ Scan for Antimicrobial Resistance Elements", type="primary", key="btn_run_amr"):
     clean_dna = sanitize_dna_sequence(input_dna)
     seq_len = len(clean_dna)
 
@@ -133,6 +134,12 @@ if st.button("🛡️ Scan for Resistance Genes", type="primary"):
             fig_locus.update_yaxes(autorange="reversed")
             st.plotly_chart(fig_locus, use_container_width=True)
 
+            # Dual-Strand view of matched resistance element
+            top_hit = hits[0]
+            matched_slice = clean_dna[top_hit["match_start"] - 1 : top_hit["match_end"]]
+            with st.expander(f"🧬 View Dual-Strand DNA Base Pairing for {top_hit['gene_symbol']} (First 70 bp)", expanded=False):
+                st.markdown(render_dual_strand_dna(matched_slice, max_display=70, start_pos=top_hit["match_start"]), unsafe_allow_html=True)
+
             # Plain Language Summary
             render_explanation_box(
                 title="Clinical Resistance Interpretation",
@@ -144,7 +151,24 @@ if st.button("🛡️ Scan for Resistance Genes", type="primary"):
                 ),
             )
 
-            # Export to CSV
+            # Clinical Pharmacology & Therapeutic Guidance
+            st.markdown("### 💊 Clinical Antibiotic Pharmacology & Therapeutic Guidance")
+            st.markdown(
+                """
+                | Antibiotic Family | Susceptibility Impact | Clinical Action & Mechanism |
+                | :--- | :--- | :--- |
+                | **Standard Penicillins (Ampicillin, Amoxicillin)** | 🔴 **Resistant** | Ineffective. Beta-lactam ring hydrolyzed or PBP target altered. |
+                | **Cephalosporins (Cefazolin, Ceftriaxone)** | 🔴 **Resistant (MRSA / ESBL)** | Inactive against MRSA (PBP2a refractory). Variable against classic blaTEM. |
+                | **Beta-Lactam / Inhibitor (Pip-Tazo, Augmentin)** | 🟡 **Conditional** | Effective against TEM-1 if inhibitor susceptible; Ineffective against mecA. |
+                | **Glycopeptides (Vancomycin)** | 🟢 **Susceptible (MRSA First-Line)** | Inhibits D-Ala-D-Ala cell wall transglycosylation. Requires AUC-guided TDM. |
+                | **Lipopeptides (Daptomycin)** | 🟢 **Susceptible Alternative** | Depolarizes bacterial membrane; highly effective for bacteremia/endocarditis. |
+                """
+            )
+
+            # Clinical Disease Dossier for Bacterial Resistance
+            render_clinical_disease_dossier("mrsa_esbl")
+
+            # Export CSV
             st.markdown("---")
             st.download_button(
                 label="📥 Download AMR Surveillance Report (CSV)",
