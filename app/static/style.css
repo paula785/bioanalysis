@@ -1,0 +1,139 @@
+/* GenomeLens - Modern Bioinformatics Glassmorphism Design System */
+
+:root {
+  --bg-primary: #0b0f19;
+  --bg-card: rgba(17, 24, 39, 0.75);
+  --bg-card-hover: rgba(31, 41, 55, 0.85);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(56, 189, 248, 0.3);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-cyan: #38bdf8;
+  --accent-emerald: #10b981;
+  --accent-purple: #a855f7;
+  --accent-amber: #f59e0b;
+  --accent-rose: #f43f5e;
+
+  /* Nucleotide Color Tokens */
+  --nuc-a: #10b981; /* Green */
+  --nuc-c: #0ea5e9; /* Blue */
+  --nuc-g: #f59e0b; /* Amber */
+  --nuc-t: #ef4444; /* Red */
+}
+
+/* Glassmorphic Container Cards */
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: all 0.2s ease-in-out;
+}
+
+.glass-card:hover {
+  border-color: var(--border-accent);
+  box-shadow: 0 12px 40px 0 rgba(56, 189, 248, 0.1);
+}
+
+/* Hero Banner */
+.hero-banner {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(168, 85, 247, 0.15));
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.hero-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(90deg, #38bdf8, #a855f7, #34d399);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.5rem;
+}
+
+/* Sequence Viewer */
+.sequence-box {
+  font-family: 'Fira Code', 'Courier New', Courier, monospace;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 1rem;
+  word-break: break-all;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.nuc-tag {
+  display: inline-block;
+  padding: 0 2px;
+  font-weight: 700;
+  border-radius: 2px;
+}
+
+.nuc-a { color: var(--nuc-a); }
+.nuc-c { color: var(--nuc-c); }
+.nuc-g { color: var(--nuc-g); }
+.nuc-t { color: var(--nuc-t); }
+
+/* Badges & Metrics */
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.badge-promoter { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+.badge-enhancer { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0ea5e9; }
+.badge-splice { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #a855f7; }
+.badge-other { background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid #64748b; }
+
+.badge-pathogenic { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+.badge-benign { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+.badge-vus { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+
+/* Plain-Language Explanation Box */
+.explanation-card {
+  background: rgba(15, 23, 42, 0.85);
+  border-left: 4px solid var(--accent-cyan);
+  border-radius: 0 8px 8px 0;
+  padding: 1rem 1.25rem;
+  margin-top: 1rem;
+}
+
+.explanation-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--accent-cyan);
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
