@@ -1,7 +1,6 @@
 """
 GenomeLens - Module 3: Generative DNA Engine
-Synthesizes novel regulatory sequences using an Order-5 Markov Chain & 1D Conv-VAE,
-gated by Module 1 sequence classification.
+Historical Streamlit interface for the local Markov sampler.
 """
 
 import pandas as pd
@@ -25,7 +24,7 @@ load_custom_css()
 
 render_header(
     title="Module 3: Generative DNA Engine",
-    subtitle="Synthesizes novel synthetic promoters and regulatory elements with realistic k-mer transition probabilities, validated by Module 1.",
+    subtitle="Samples synthetic examples from the local Markov baseline and shows Module 1 scores.",
     badge_text="Module 3 • Generative Synthesis",
 )
 
@@ -63,7 +62,7 @@ target_length = c_col2.slider("Sequence Length (bp):", min_value=100, max_value=
 num_sequences = c_col3.slider("Number of Sequences to Synthesize:", min_value=1, max_value=20, value=5, step=1)
 
 opt_col1, opt_col2 = st.columns(2)
-engine_type = opt_col1.radio("Generative Model Backbone:", ["Order-5 Markov Engine (Robust Baseline)", "1D Conv-VAE Latent Sampler"])
+opt_col1.caption("Sampler: order-5 Markov chain")
 seed_kmer = opt_col2.text_input("Optional 5-mer Seed (e.g. TATAA):", value="TATAA")
 
 if st.button("✨ Synthesize Sequences", type="primary"):
@@ -81,17 +80,17 @@ if st.button("✨ Synthesize Sequences", type="primary"):
                 "Sequence": seq,
                 "Length (bp)": len(seq),
                 "GC Content (%)": gc,
-                "Promoter Fidelity Score (%)": m1_score,
+                "Promoter classifier score (%)": m1_score,
                 "Top Class": eval_res["predicted_class"].capitalize(),
             })
 
         df_gen = pd.DataFrame(generated_records)
 
     st.markdown("### 📋 Generated Sequence Portfolio")
-    st.dataframe(df_gen[["ID", "Length (bp)", "GC Content (%)", "Promoter Fidelity Score (%)", "Top Class"]], use_container_width=True)
+    st.dataframe(df_gen[["ID", "Length (bp)", "GC Content (%)", "Promoter classifier score (%)", "Top Class"]], use_container_width=True)
 
     # Interactive Plots
-    st.markdown("### 📊 Distribution Analytics vs. Real Promoters")
+    st.markdown("### 📊 Sample statistics")
     p_col1, p_col2 = st.columns(2)
 
     # GC Content Histogram
@@ -99,7 +98,7 @@ if st.button("✨ Synthesize Sequences", type="primary"):
         df_gen,
         x="GC Content (%)",
         nbins=10,
-        title="GC Content Distribution (Target: 45% - 65%)",
+        title="Sample GC content distribution",
         color_discrete_sequence=["#10b981"],
         template="plotly_dark",
     )
@@ -109,9 +108,9 @@ if st.button("✨ Synthesize Sequences", type="primary"):
     fig_fid = px.bar(
         df_gen,
         x="ID",
-        y="Promoter Fidelity Score (%)",
+        y="Promoter classifier score (%)",
         title="Module 1 Promoter Classification Score",
-        color="Promoter Fidelity Score (%)",
+        color="Promoter classifier score (%)",
         color_continuous_scale="Viridis",
         template="plotly_dark",
     )
@@ -131,16 +130,16 @@ if st.button("✨ Synthesize Sequences", type="primary"):
         title="Generative Syntax Assessment",
         content=(
             f"Successfully generated {num_sequences} synthetic regulatory sequences. "
-            f"The mean GC content is {df_gen['GC Content (%)'].mean():.1f}%, closely matching endogenous human promoters. "
+            f"The mean GC content is {df_gen['GC Content (%)'].mean():.1f}% in this batch. "
             f"When evaluated through Module 1, {sum(df_gen['Top Class'] == 'Promoter')}/{num_sequences} sequences were classified "
-            "as functional promoters, confirming biologically realistic motif composition."
+            "in the promoter class by the synthetic-trained classifier."
         ),
     )
 
     # Export to multi-FASTA
     fasta_entries = []
     for row in generated_records:
-        header = f"{row['ID']} synthetic_promoter len={row['Length (bp)']} gc={row['GC Content (%)']}% m1_fidelity={row['Promoter Fidelity Score (%)']}%"
+        header = f"{row['ID']} synthetic_promoter len={row['Length (bp)']} gc={row['GC Content (%)']}% m1_fidelity={row['Promoter classifier score (%)']}%"
         fasta_entries.append(format_fasta(header, row["Sequence"]))
 
     multi_fasta_text = "\n".join(fasta_entries)

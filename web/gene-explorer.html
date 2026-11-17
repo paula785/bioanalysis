@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gene Explorer | GenomeLens</title>
+  <meta name="description" content="Explore the full 1,605 bp Human HBB gene architecture with Watson-Crick complementary base-pairing and sliding-window regulatory landscape scanning.">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <span class="brand-icon">🧬</span>
+        <span class="brand-title">GenomeLens</span>
+        <span class="brand-badge">Gene Explorer</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/analyze" class="nav-link">Analysis Studio</a></li>
+        <li><a href="/gene-explorer" class="nav-link active">Gene Explorer</a></li>
+        <li><a href="/learn" class="nav-link">Disease Dossiers</a></li>
+        <li><a href="/methods" class="nav-link">Methods & Models</a></li>
+        <li><a href="/about" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-btn">🌙 Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+
+    <!-- Page Header -->
+    <div style="margin-bottom: 1.5rem;">
+      <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.02em;">Whole Human Genome Architecture Explorer</h1>
+      <p style="color: var(--text-muted); font-size: 1rem;">
+        Navigate multi-megabase human chromosomes via indexed coordinate streaming and sliding-window functional landscape scanning.
+      </p>
+    </div>
+
+    <!-- Human Genome Scale Educational Banner -->
+    <div style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(99, 102, 241, 0.08)); border: 1px solid rgba(2, 132, 199, 0.3); border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <div style="font-weight: 800; font-size: 1.1rem; color: var(--primary); margin-bottom: 0.25rem;">
+            🧬 Navigating the 3.2 Billion Base Human Genome (GRCh38 / T2T-CHM13)
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0; max-width: 800px;">
+            A complete human genome is <b>3,099,750,718 base pairs (~3.2 GB raw text)</b> across 24 chromosomes. Modern bioinformatics uses <b>Indexed Coordinate Streaming</b> and <b>Sliding-Window Functional Tiling</b> to navigate complex loci without browser memory exhaustion.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <div style="background: var(--bg-card); padding: 0.5rem 0.8rem; border-radius: 6px; text-align: center; border: 1px solid var(--border-color);">
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Haploid Bases</div>
+            <div style="font-size: 0.95rem; font-weight: 800; color: var(--primary);">3.20 Gb</div>
+          </div>
+          <div style="background: var(--bg-card); padding: 0.5rem 0.8rem; border-radius: 6px; text-align: center; border: 1px solid var(--border-color);">
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Chromosomes</div>
+            <div style="font-size: 0.95rem; font-weight: 800; color: var(--accent-emerald);">24 (1-22, X, Y)</div>
+          </div>
+          <div style="background: var(--bg-card); padding: 0.5rem 0.8rem; border-radius: 6px; text-align: center; border: 1px solid var(--border-color);">
+            <div style="font-size: 0.7rem; color: var(--text-muted);">Coding Exome</div>
+            <div style="font-size: 0.95rem; font-weight: 800; color: #f59e0b;">~1.5%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gene Overview Card & Interactive Track -->
+    <section class="card" style="margin-bottom: 2rem; border-top: 4px solid var(--primary);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+        <div>
+          <h2 class="card-title" id="active-gene-title" style="margin: 0;">Human HBB Gene Architecture (1,605 bp)</h2>
+          <p class="card-desc" id="active-gene-desc">Chromosome 11p15.4 • Complete Genomic Locus</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+          <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);" for="gene-selector">Locus Selector:</label>
+          <select id="gene-selector" class="form-select" style="font-weight: 700; min-width: 320px; font-size: 0.95rem;">
+            <option value="HBB" selected>HBB (11p15.4, 1,605 bp) - Beta-Globin</option>
+            <option value="TP53">TP53 (17p13.1, 1,179 bp) - Tumor Suppressor P53</option>
+            <option value="BRCA1">BRCA1 (17q21.31, 1,020 bp) - DNA Repair RING Locus</option>
+            <option value="CFTR">CFTR (7q31.2, 1,480 bp) - Cystic Fibrosis NBD1</option>
+            <option value="APOE">APOE (19q13.32, 1,190 bp) - Alzheimer's Risk Locus</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SVG Gene Architecture Track -->
+      <div id="gene-track-container" style="margin: 1.5rem 0;"></div>
+
+      <!-- Regional Feature Selector -->
+      <div style="background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px; margin-top: 1rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; margin: 0;">🔍 Inspect Sub-Region & Watson-Crick Base Pairing</h3>
+          <div style="min-width: 250px;">
+            <select id="feature-select" class="form-select"></select>
+          </div>
+        </div>
+
+        <div id="feature-details" style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.75rem;"></div>
+        <div id="feature-helix"></div>
+      </div>
+    </section>
+
+    <!-- Genome-Wide Sliding Window Landscape Scanner -->
+    <section class="card" style="border-top: 4px solid var(--accent-emerald);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+        <div>
+          <h2 class="card-title" style="margin: 0;">📈 Genome-Wide Sliding Window Landscape Scanner</h2>
+          <p class="card-desc">
+            Slides a 300 bp window across the 1,605 bp sequence to map continuous functional probabilities.
+            Demonstrates where the promoter initiates and where splice junctions transition.
+          </p>
+        </div>
+        <button class="btn btn-primary" id="btn-run-landscape">Run 1,605 bp Landscape Scan 🚀</button>
+      </div>
+
+      <!-- Scan Configuration -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+        <label style="font-size: 0.9rem; font-weight: 600;">
+          Window Size (bp):
+          <input type="number" id="scan-window-size" class="form-input" style="width: 100px; display: inline-block; margin-left: 0.5rem;" value="300" min="150" max="500" step="50">
+        </label>
+        <label style="font-size: 0.9rem; font-weight: 600;">
+          Stride Step (bp):
+          <input type="number" id="scan-stride-size" class="form-input" style="width: 100px; display: inline-block; margin-left: 0.5rem;" value="50" min="25" max="100" step="25">
+        </label>
+      </div>
+
+      <!-- Landscape Chart Container -->
+      <div id="landscape-chart-container" style="display: none; margin-top: 1.5rem;">
+        <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem;">Functional Regulatory Probability Landscape</h3>
+        <div style="display: flex; gap: 1.5rem; font-size: 0.85rem; margin-bottom: 0.5rem;">
+          <span style="color: #10b981; font-weight: 700;">— Promoter Probability</span>
+          <span style="color: #8b5cf6; font-weight: 700;">— Splice Site Probability</span>
+          <span style="color: #0284c7; font-weight: 700;">··· Enhancer Probability</span>
+          <span style="color: #94a3b8; font-weight: 700;">-- Background</span>
+        </div>
+        <div id="landscape-svg-chart"></div>
+
+        <!-- Discovered Functional Peaks Table -->
+        <h4 style="font-size: 1rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem;">Discovered Functional Regulatory Peaks</h4>
+        <table class="data-table" id="landscape-peaks-table">
+          <thead>
+            <tr><th>Window</th><th>Range (bp)</th><th>Center (bp)</th><th>Predicted Class</th><th>Confidence</th><th>Promoter Prob</th><th>Splice Prob</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div>GenomeLens v2.0 • Academic Computational Biology Studio</div>
+      <div>
+        <a href="https://github.com/paula785/bioanalysis" target="_blank" style="color: var(--primary); text-decoration: none; margin-right: 1.5rem;">GitHub</a>
+        <a href="/methods" style="color: var(--text-muted); text-decoration: none; margin-right: 1.5rem;">Methods & Metrics</a>
+        <a href="/about" style="color: var(--text-muted); text-decoration: none;">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initTheme, showToast } from '/static/js/app.js';
+    import { GenomeLensAPI } from '/static/js/api.js';
+    import { renderGeneTrack, renderLandscapePlot } from '/static/js/charts.js';
+    import { renderDualStrandHelix } from '/static/js/helix.js';
+
+    initTheme();
+
+    let allGenes = {};
+    let activeGene = null;
+
+    async function initExplorer() {
+      try {
+        const data = await GenomeLensAPI.getExamples();
+        allGenes = data.genes || {};
+        if (!allGenes['HBB'] && data.hbb_full_gene) {
+          allGenes['HBB'] = data.hbb_full_gene;
+        }
+
+        const geneSel = document.getElementById('gene-selector');
+        geneSel?.addEventListener('change', (e) => {
+          renderSelectedGene(e.target.value);
+        });
+
+        // Initialize with HBB
+        renderSelectedGene('HBB');
+      } catch (err) {
+        console.error('Failed to init gene explorer:', err);
+      }
+    }
+
+    function renderSelectedGene(symbol) {
+      activeGene = allGenes[symbol];
+      if (!activeGene) return;
+
+      // Update titles
+      document.getElementById('active-gene-title').textContent = `${activeGene.name} (${activeGene.symbol}, ${activeGene.total_len.toLocaleString()} bp)`;
+      document.getElementById('active-gene-desc').textContent = `${activeGene.chromosome} • Coordinates: ${activeGene.coordinates || activeGene.chromosome} • ${activeGene.organism || 'Homo sapiens'}`;
+      document.getElementById('btn-run-landscape').textContent = `Run ${activeGene.total_len.toLocaleString()} bp Landscape Scan 🚀`;
+
+      // Clear previous scan chart
+      document.getElementById('landscape-chart-container').style.display = 'none';
+
+      // Render SVG Gene Architecture Ribbon
+      renderGeneTrack(
+        document.getElementById('gene-track-container'),
+        activeGene.total_len,
+        activeGene.features,
+        activeGene.highlight_pos || null,
+        activeGene.highlight_label || `${activeGene.symbol} Locus Pin`
+      );
+
+      // Populate feature select
+      const sel = document.getElementById('feature-select');
+      sel.innerHTML = '';
+      activeGene.features.forEach((f, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${f.name} (${f.start} – ${f.end} bp)`;
+        sel.appendChild(opt);
+      });
+
+      // Default select feature 1 or 0
+      const defaultIdx = activeGene.features.length > 1 ? 1 : 0;
+      sel.value = defaultIdx;
+      updateFeatureView(defaultIdx);
+
+      sel.onchange = (e) => {
+        updateFeatureView(parseInt(e.target.value, 10));
+      };
+    }
+
+    function updateFeatureView(idx) {
+      if (!activeGene) return;
+      const feat = activeGene.features[idx];
+      if (!feat) return;
+      const seq = activeGene.sequence.slice(feat.start - 1, feat.end);
+
+      document.getElementById('feature-details').innerHTML = `
+        <b>Region:</b> ${feat.name} (${feat.start} – ${feat.end} bp, ${seq.length} bp total) •
+        <b>Annotation:</b> ${feat.desc || 'No annotation'}
+      `;
+
+      renderDualStrandHelix(
+        document.getElementById('feature-helix'),
+        seq,
+        { maxDisplay: 75, startPos: feat.start }
+      );
+    }
+
+    // Sliding Window Scan Execution
+    document.getElementById('btn-run-landscape')?.addEventListener('click', async () => {
+      if (!activeGene) return;
+
+      const wSize = parseInt(document.getElementById('scan-window-size').value, 10) || 300;
+      const stride = parseInt(document.getElementById('scan-stride-size').value, 10) || 50;
+
+      const btn = document.getElementById('btn-run-landscape');
+      btn.disabled = true;
+      btn.textContent = `Scanning ${activeGene.symbol} (${activeGene.total_len} bp)...`;
+
+      try {
+        const res = await GenomeLensAPI.scanLandscape(activeGene.sequence, wSize, stride);
+
+        document.getElementById('landscape-chart-container').style.display = 'block';
+
+        // Render Landscape Multi-Line Chart
+        renderLandscapePlot(
+          document.getElementById('landscape-svg-chart'),
+          res.windows
+        );
+
+        // Sort by confidence to get top peaks
+        const sorted = [...res.windows].sort((a, b) => b.confidence - a.confidence).slice(0, 6);
+        const tbody = document.querySelector('#landscape-peaks-table tbody');
+        tbody.innerHTML = sorted.map(w => `
+          <tr>
+            <td>Window #${w.window_idx}</td>
+            <td>${w.start_bp} – ${w.end_bp} bp</td>
+            <td><b>${w.center_bp} bp</b></td>
+            <td><span class="badge badge-${w.predicted_class}">${w.predicted_class.toUpperCase()}</span></td>
+            <td><b>${(w.confidence * 100).toFixed(1)}%</b></td>
+            <td>${(w.promoter_prob * 100).toFixed(1)}%</td>
+            <td>${(w.splice_prob * 100).toFixed(1)}%</td>
+          </tr>
+        `).join('');
+
+        showToast(`Scan complete: ${res.total_windows} windows analyzed across ${activeGene.symbol}!`, 'success');
+        document.getElementById('landscape-chart-container').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = `Run ${activeGene.total_len.toLocaleString()} bp Landscape Scan 🚀`;
+      }
+    });
+
+    initExplorer();
+  </script>
+</body>
+</html>

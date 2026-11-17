@@ -1,0 +1,3 @@
+# Optional historical training/export workflows; training is outside this upgrade.
+-r requirements.txt
+onnx==1.19.1

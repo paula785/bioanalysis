@@ -7,12 +7,14 @@ k-mer indexing and local sequence alignment against curated AMRFinder/CARD datab
 
 import json
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 from Bio.Align import PairwiseAligner
 
 from src.utils import get_reverse_complement, sanitize_dna_sequence
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent.parent / "data" / "processed" / "amr_reference_core.json"
+DEFAULT_DB_PATH = (
+    Path(__file__).resolve().parent.parent.parent / "data" / "processed" / "amr_reference_core.json"
+)
 
 
 class AntibioticResistanceDetector:
@@ -46,7 +48,7 @@ class AntibioticResistanceDetector:
         k: int = 15,
         min_identity: float = 70.0,
         check_reverse_strand: bool = True,
-    ) -> List[Dict[str, any]]:
+    ) -> List[Dict[str, Any]]:
         """
         Scans a bacterial sequence for resistance gene matches.
 
@@ -60,18 +62,24 @@ class AntibioticResistanceDetector:
             List of detected resistance hits sorted by match identity.
         """
         clean_query = sanitize_dna_sequence(query_sequence)
-        if len(clean_query) < k or not self.references:
+        if not self.references:
+            raise RuntimeError("AMR references are unavailable.")
+        if len(clean_query) < k:
             return []
 
         hits = []
 
         # Strand 1: Forward
-        self._find_hits_for_strand(clean_query, strand="+", k=k, min_identity=min_identity, hits=hits)
+        self._find_hits_for_strand(
+            clean_query, strand="+", k=k, min_identity=min_identity, hits=hits
+        )
 
         # Strand 2: Reverse Complement
         if check_reverse_strand:
             rev_query = get_reverse_complement(clean_query)
-            self._find_hits_for_strand(rev_query, strand="-", k=k, min_identity=min_identity, hits=hits)
+            self._find_hits_for_strand(
+                rev_query, strand="-", k=k, min_identity=min_identity, hits=hits
+            )
 
         # Sort hits by identity percentage descending
         hits.sort(key=lambda h: h["identity_pct"], reverse=True)
@@ -83,7 +91,7 @@ class AntibioticResistanceDetector:
         strand: str,
         k: int,
         min_identity: float,
-        hits: List[Dict[str, any]],
+        hits: List[Dict[str, Any]],
     ):
         query_kmers = set()
         for i in range(len(seq) - k + 1):
@@ -97,30 +105,48 @@ class AntibioticResistanceDetector:
 
             # If at least 2 common k-mers, run local alignment
             if len(common_kmers) >= 2:
-                # Truncate comparison window to avoid massive pairwise matrix if query is large
+                # API input limits bound the local alignment workload.
                 alignments = self.aligner.align(seq, ref_seq)
-                if alignments:
-                    best_aln = alignments[0]
-                    # Score calculation
+                # Taking the first alignment avoids counting all equally optimal
+                # alignments, which can overflow on repetitive sequences.
+                best_aln = next(iter(alignments), None)
+                if best_aln is not None:
                     score = best_aln.score
-                    # Approximate identity
-                    target_len = len(ref_seq)
-                    aln_len = best_aln.coordinates[0, -1] - best_aln.coordinates[0, 0]
-                    if aln_len > 0:
-                        identity = min(100.0, max(0.0, (score / aln_len) * 100.0))
-                    else:
-                        identity = 0.0
+                    coords = best_aln.coordinates
+                    identical = columns = query_bases = reference_bases = 0
+                    for col in range(coords.shape[1] - 1):
+                        q0, q1 = map(int, coords[0, col : col + 2])
+                        r0, r1 = map(int, coords[1, col : col + 2])
+                        qlen, rlen = q1 - q0, r1 - r0
+                        columns += max(qlen, rlen)
+                        query_bases += qlen
+                        reference_bases += rlen
+                        if qlen and rlen:
+                            identical += sum(
+                                a == b and a in "ACGT" for a, b in zip(seq[q0:q1], ref_seq[r0:r1])
+                            )
+                    identity = 100 * identical / columns if columns else 0
+                    coverage = 100 * reference_bases / len(ref_seq)
+                    start, end = int(coords[0, 0]), int(coords[0, -1])
+                    if strand == "-":
+                        start, end = len(seq) - end, len(seq) - start
 
                     if identity >= min_identity:
-                        hits.append({
-                            "gene_id": ref["id"],
-                            "gene_symbol": ref["gene_symbol"],
-                            "drug_class": ref["drug_class"],
-                            "mechanism": ref["mechanism"],
-                            "organism": ref.get("organism", "Bacteria"),
-                            "identity_pct": round(identity, 1),
-                            "strand": strand,
-                            "match_start": int(best_aln.coordinates[0, 0]),
-                            "match_end": int(best_aln.coordinates[0, -1]),
-                            "alignment_score": round(score, 1),
-                        })
+                        hits.append(
+                            {
+                                "gene_id": ref["id"],
+                                "gene_symbol": ref["gene_symbol"],
+                                "drug_class": ref["drug_class"],
+                                "mechanism": ref["mechanism"],
+                                "organism": ref.get("organism", "Bacteria"),
+                                "identity_pct": round(identity, 1),
+                                "strand": strand,
+                                "match_start": start + 1,
+                                "match_end": end,
+                                "aligned_length": columns,
+                                "reference_coverage_pct": round(coverage, 2),
+                                "query_coverage_pct": round(100 * query_bases / len(seq), 2),
+                                "match_type": "gene" if coverage >= 80 else "fragment",
+                                "alignment_score": round(score, 1),
+                            }
+                        )

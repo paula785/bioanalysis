@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinical Disease Dossiers | GenomeLens</title>
+  <meta name="description" content="In-depth clinical genetics, molecular pathology, and targeted therapeutics dossiers for diseases analyzed by GenomeLens.">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <span class="brand-icon">🧬</span>
+        <span class="brand-title">GenomeLens</span>
+        <span class="brand-badge">Clinical Genetics</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/analyze" class="nav-link">Analysis Studio</a></li>
+        <li><a href="/gene-explorer" class="nav-link">Gene Explorer</a></li>
+        <li><a href="/learn" class="nav-link active">Disease Dossiers</a></li>
+        <li><a href="/methods" class="nav-link">Methods & Models</a></li>
+        <li><a href="/about" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-btn">🌙 Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+
+    <div style="margin-bottom: 2rem;">
+      <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.02em;">Clinical Disease Intelligence Dossiers</h1>
+      <p style="color: var(--text-muted); font-size: 1rem;">
+        Comprehensive molecular pathology, inheritance modes, and clinical management profiles for benchmarked human and bacterial diseases.
+      </p>
+    </div>
+
+    <!-- Disease Cards Grid -->
+    <div id="diseases-container" style="display: flex; flex-direction: column; gap: 2rem;"></div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-container">
+      <div>GenomeLens v2.0 • Academic Computational Biology Studio</div>
+      <div>
+        <a href="https://github.com/paula785/bioanalysis" target="_blank" style="color: var(--primary); text-decoration: none; margin-right: 1.5rem;">GitHub</a>
+        <a href="/methods" style="color: var(--text-muted); text-decoration: none; margin-right: 1.5rem;">Methods & Metrics</a>
+        <a href="/about" style="color: var(--text-muted); text-decoration: none;">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initTheme } from '/static/js/app.js';
+    import { GenomeLensAPI } from '/static/js/api.js';
+
+    initTheme();
+
+    async function loadDiseases() {
+      try {
+        const data = await GenomeLensAPI.getDiseases();
+        const container = document.getElementById('diseases-container');
+        container.innerHTML = '';
+
+        Object.keys(data).forEach(key => {
+          const d = data[key];
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.style.borderTop = '4px solid var(--accent-rose)';
+
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+              <div>
+                <h2 style="font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.25rem;">🧬 ${d.title}</h2>
+                <div style="font-size: 0.9rem; color: var(--text-muted);">
+                  Target Gene: <b>${d.gene}</b> • Locus: <b>${d.locus}</b> • Mode: <b>${d.inheritance}</b>
+                </div>
+              </div>
+              <a href="${d.omim_url}" target="_blank" class="btn btn-secondary btn-sm" style="color: var(--primary);">
+                ${d.omim} ↗
+              </a>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem; font-size: 0.95rem; line-height: 1.6;">
+              <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+                <b style="color: var(--accent-rose); font-size: 1rem;">🔬 Molecular Pathophysiology:</b>
+                <p style="margin-top: 0.4rem; color: var(--text-main);">${d.pathophysiology}</p>
+              </div>
+
+              <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+                <b style="color: var(--primary); font-size: 1rem;">🩺 Clinical Manifestations & Phenotype:</b>
+                <div style="margin-top: 0.4rem; color: var(--text-main);">${d.manifestations}</div>
+              </div>
+
+              <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+                <b style="color: var(--accent-emerald); font-size: 1rem;">💊 Therapeutic Approaches & Clinical Management:</b>
+                <div style="margin-top: 0.4rem; color: var(--text-main);">${d.therapeutics}</div>
+              </div>
+
+              ${d.uniprot_id ? `
+              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; padding-top: 0.5rem; border-top: 1px solid var(--border-color);">
+                <a href="https://alphafold.ebi.ac.uk/entry/${d.uniprot_id}" target="_blank" class="btn btn-secondary btn-sm" style="color: var(--primary); font-size: 0.8rem;">
+                  🔮 AlphaFold 3D Structure (${d.alphafold_id || d.uniprot_id}) ↗
+                </a>
+                <span class="badge" style="background: rgba(2, 132, 199, 0.15); color: var(--primary); font-size: 0.8rem;">
+                  Key Variant: ${d.key_variant || 'N/A'}
+                </span>
+                ${d.highlight_label ? `<span style="font-size: 0.8rem; color: var(--text-muted);">${d.highlight_label}</span>` : ''}
+              </div>
+              ` : ''}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        console.error('Failed to load diseases:', err);
+      }
+    }
+
+    loadDiseases();
+  </script>
+</body>
+</html>

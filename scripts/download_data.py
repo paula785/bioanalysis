@@ -135,7 +135,10 @@ def build_core_reference_files():
     fasta_path.write_text("\n".join(fasta_lines), encoding="utf-8")
 
     # Write JSON metadata
-    json_path.write_text(json.dumps(CORE_AMR_GENES, indent=2), encoding="utf-8")
+    # Match the reviewed reference-file bytes on every operating system.
+    json_path.write_bytes(
+        json.dumps(CORE_AMR_GENES, indent=2).replace("\n", "\r\n").encode("utf-8")
+    )
 
     print(f"[SUCCESS] Generated curated AMR FASTA: {fasta_path} ({len(CORE_AMR_GENES)} genes)")
     print(f"[SUCCESS] Generated curated AMR Metadata: {json_path}")

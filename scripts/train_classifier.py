@@ -8,24 +8,32 @@ Saves PyTorch (.pt) and ONNX (.onnx) weights to saved_models/.
 
 from pathlib import Path
 import random
+import sys
+from typing import Dict, List, Tuple
 import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 from src.models.classifier import CLASS_NAMES, DNASequenceCNN
 from src.encoding import one_hot_encode
 
 # Output paths
-BASE_DIR = Path(__file__).resolve().parent.parent
 SAVED_MODELS_DIR = BASE_DIR / "saved_models"
 SAVED_MODELS_DIR.mkdir(parents=True, exist_ok=True)
 WEIGHTS_PATH = SAVED_MODELS_DIR / "classifier_baseline.pt"
 ONNX_PATH = SAVED_MODELS_DIR / "classifier_baseline.onnx"
+METRICS_PATH = SAVED_MODELS_DIR / "metrics.json"
 
 
-def generate_synthetic_biological_dataset(num_samples_per_class: int = 400, seq_len: int = 300) -> Tuple:
+def generate_synthetic_biological_dataset(
+    num_samples_per_class: int = 400, seq_len: int = 300
+) -> Tuple:
     """
     Generates realistic biological training sequences:
     - Promoters: contain TATA box (TATAAA), CAAT box (CCAAT), and GC-rich CpG islands.
@@ -83,7 +91,9 @@ def generate_synthetic_biological_dataset(num_samples_per_class: int = 400, seq_
     # 4. Other / Genomic Background (Class 3)
     for _ in range(num_samples_per_class):
         # Neutral genomic background without specific clustered motifs
-        weights = random.choice([[0.25, 0.25, 0.25, 0.25], [0.3, 0.2, 0.2, 0.3], [0.2, 0.3, 0.3, 0.2]])
+        weights = random.choice(
+            [[0.25, 0.25, 0.25, 0.25], [0.3, 0.2, 0.2, 0.3], [0.2, 0.3, 0.3, 0.2]]
+        )
         seq = "".join(random.choices("ACGT", weights=weights, k=seq_len))
         sequences.append(seq)
         labels.append(3)
@@ -108,7 +118,9 @@ class DNADataset(Dataset):
 
 def train_model():
     print("[TRAINING] Generating curated 4-class regulatory DNA dataset (1,600 sequences)...")
-    sequences, labels = generate_synthetic_biological_dataset(num_samples_per_class=400, seq_len=300)
+    sequences, labels = generate_synthetic_biological_dataset(
+        num_samples_per_class=400, seq_len=300
+    )
 
     # Shuffle & Split Train/Test (80/20)
     combined = list(zip(sequences, labels))
@@ -161,7 +173,12 @@ def train_model():
             all_preds.extend(preds)
             all_targets.extend(y_batch.numpy())
 
-    acc = accuracy_score(all_targets, all_preds)
+    acc = float(accuracy_score(all_targets, all_preds))
+    rep_dict = classification_report(
+        all_targets, all_preds, target_names=CLASS_NAMES, output_dict=True
+    )
+    conf_mat = confusion_matrix(all_targets, all_preds).tolist()
+
     print(f"\n[RESULTS] Held-out Test Accuracy: {acc * 100:.2f}%")
     print("[RESULTS] Classification Report:")
     print(classification_report(all_targets, all_preds, target_names=CLASS_NAMES))
@@ -183,7 +200,42 @@ def train_model():
     )
     print(f"[SAVED] Exported ONNX model to: {ONNX_PATH}")
 
+    import json
+
+    metrics = {
+        "module1_classifier": {
+            "model_type": "1D-CNN (3 Conv Blocks + AdaptiveAvgPool)",
+            "accuracy": round(acc, 4),
+            "macro_f1": round(rep_dict["macro avg"]["f1-score"], 4),
+            "weighted_f1": round(rep_dict["weighted avg"]["f1-score"], 4),
+            "per_class": {
+                c: {
+                    "precision": round(rep_dict[c]["precision"], 4),
+                    "recall": round(rep_dict[c]["recall"], 4),
+                    "f1_score": round(rep_dict[c]["f1-score"], 4),
+                    "support": rep_dict[c]["support"],
+                }
+                for c in CLASS_NAMES
+            },
+            "confusion_matrix": conf_mat,
+            "training_samples": len(train_dataset),
+            "test_samples": len(test_dataset),
+            "sequence_window_bp": 300,
+            "classes": CLASS_NAMES,
+        }
+    }
+
+    if METRICS_PATH.exists():
+        try:
+            existing = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+            existing.update(metrics)
+            metrics = existing
+        except Exception:
+            pass
+
+    METRICS_PATH.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    print(f"[SAVED] Metrics written to: {METRICS_PATH}")
+
 
 if __name__ == "__main__":
-    from typing import Tuple
     train_model()

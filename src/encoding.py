@@ -49,16 +49,16 @@ def one_hot_encode(
     # Allocate array of shape (L, 4)
     encoding = np.zeros((target_len, 4), dtype=np.float32)
 
-    for i, char in enumerate(seq):
-        if i >= target_len:
-            break
-        if char in NUCLEOTIDE_TO_INDEX:
-            encoding[i, NUCLEOTIDE_TO_INDEX[char]] = 1.0
-        elif char == "N":
-            if ambiguous_strategy == "equal":
-                encoding[i, :] = 0.25
-            else:
-                encoding[i, :] = 0.0
+    if seq and target_len > 0:
+        bounded = seq[:target_len]
+        raw = np.frombuffer(bounded.encode("ascii", errors="replace"), dtype=np.uint8)
+        view = encoding[: len(raw)]
+        view[raw == 65, 0] = 1.0  # A
+        view[raw == 67, 1] = 1.0  # C
+        view[raw == 71, 2] = 1.0  # G
+        view[raw == 84, 3] = 1.0  # T
+        if ambiguous_strategy == "equal":
+            view[raw == 78, :] = 0.25  # N
 
     if channel_first:
         # Transpose to (4, L)
@@ -106,9 +106,7 @@ def extract_kmers(sequence: str, k: int = 3, stride: int = 1) -> List[str]:
     return kmers
 
 
-def compute_kmer_frequencies(
-    sequence: str, k: int = 3, normalize: bool = True
-) -> Dict[str, float]:
+def compute_kmer_frequencies(sequence: str, k: int = 3, normalize: bool = True) -> Dict[str, float]:
     """
     Computes k-mer frequency distribution for a sequence.
     """

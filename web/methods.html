@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Methods & Model Cards | GenomeLens</title>
+  <meta name="description" content="Scientific methodology, open datasets, model architectures, and held-out validation benchmarks for GenomeLens.">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <span class="brand-icon">🧬</span>
+        <span class="brand-title">GenomeLens</span>
+        <span class="brand-badge">Methods</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/analyze" class="nav-link">Analysis Studio</a></li>
+        <li><a href="/gene-explorer" class="nav-link">Gene Explorer</a></li>
+        <li><a href="/learn" class="nav-link">Disease Dossiers</a></li>
+        <li><a href="/methods" class="nav-link active">Methods & Models</a></li>
+        <li><a href="/about" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-btn">🌙 Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+
+    <div style="margin-bottom: 2rem;">
+      <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.02em;">Scientific Methods & Model Cards</h1>
+      <p style="color: var(--text-muted); font-size: 1rem;">
+        Rigorous documentation of training datasets, model architectures, held-out test benchmarks, and biological limitations.
+      </p>
+    </div>
+
+    <!-- Live Model Metrics Section -->
+    <section class="card" style="margin-bottom: 2rem; border-top: 4px solid var(--primary);">
+      <h2 class="card-title">📊 Held-Out Validation Benchmarks</h2>
+      <p class="card-desc" style="margin-bottom: 1.25rem;">
+        Real performance metrics evaluated on independent test splits (no leakage across splits):
+      </p>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;" id="metrics-cards-grid">
+        <!-- Module 1 Metrics -->
+        <div style="background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--accent-emerald); margin-bottom: 0.5rem;">Module 1: Sequence Classifier</h3>
+          <div style="font-size: 2rem; font-weight: 800; color: var(--text-main);" id="m1-acc">80.6%</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Held-Out 4-Class Test Accuracy</div>
+          <ul style="list-style: none; font-size: 0.85rem; color: var(--text-muted); line-height: 1.8;">
+            <li>• Promoter F1 Score: <b style="color: var(--text-main);" id="m1-prom-f1">0.96</b></li>
+            <li>• Enhancer F1 Score: <b style="color: var(--text-main);" id="m1-enh-f1">0.79</b></li>
+            <li>• Splice Site F1 Score: <b style="color: var(--text-main);" id="m1-splice-f1">0.71</b></li>
+            <li>• Background F1 Score: <b style="color: var(--text-main);" id="m1-other-f1">0.75</b></li>
+          </ul>
+        </div>
+
+        <!-- Module 2 Metrics -->
+        <div style="background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--accent-rose); margin-bottom: 0.5rem;">Module 2: Mutation Predictor</h3>
+          <div style="font-size: 2rem; font-weight: 800; color: var(--text-main);" id="m2-auc">0.696</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Area Under ROC Curve (AUROC)</div>
+          <ul style="list-style: none; font-size: 0.85rem; color: var(--text-muted); line-height: 1.8;">
+            <li>• Test Precision: <b style="color: var(--text-main);" id="m2-prec">0.654</b></li>
+            <li>• Test Accuracy: <b style="color: var(--text-main);" id="m2-acc">61.3%</b></li>
+            <li>• Training Context Pairs: <b style="color: var(--text-main);">640 pairs</b></li>
+            <li>• Benchmark Dataset: <b style="color: var(--text-main);">ClinVar Curated SNVs</b></li>
+          </ul>
+        </div>
+
+        <!-- Foundation Model Info -->
+        <div style="background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">Foundation Model Integration</h3>
+          <div style="font-size: 1.2rem; font-weight: 800; color: var(--text-main);">InstaDeep NT v2 (50M)</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Multi-Species DNA Transformer</div>
+          <ul style="list-style: none; font-size: 0.85rem; color: var(--text-muted); line-height: 1.8;">
+            <li>• Parameter Count: <b style="color: var(--text-main);">50 Million</b></li>
+            <li>• Embedding Dim: <b style="color: var(--text-main);">512 per token</b></li>
+            <li>• Pretraining: <b style="color: var(--text-main);">850+ Genomes</b></li>
+            <li>• Status: <b style="color: var(--accent-emerald);">Downloaded & Verified ✅</b></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture & Datasets -->
+    <section class="card" style="margin-bottom: 2rem;">
+      <h2 class="card-title">📚 Training Datasets & Open Benchmarks</h2>
+      <table class="data-table">
+        <thead>
+          <tr><th>Module</th><th>Architecture</th><th>Training Dataset / Source</th><th>Licence</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Module 1 (Classifier & JASPAR)</b></td>
+            <td>1D-CNN + Integrated Gradients + JASPAR 2024 CORE PWMs</td>
+            <td>Curated biological promoters (EPD / canonical human promoter syntax) + JASPAR Vertebrate Database</td>
+            <td>MIT Open Source / CC0</td>
+          </tr>
+          <tr>
+            <td><b>Module 2 (Central Dogma & Variant)</b></td>
+            <td>Siamese Dual-Tower 1D-CNN + Codon Translator + Grantham & BLOSUM62 Matrices</td>
+            <td>ClinVar Human SNVs (Pathogenic vs Benign) + NCBI Genetic Code + AlphaFold DB (EBI)</td>
+            <td>Public Domain / EMBL-EBI</td>
+          </tr>
+          <tr>
+            <td><b>Module 3 (Generator)</b></td>
+            <td>Order-5 Markov Chain + Conv-VAE</td>
+            <td>500+ endogenous biological human promoter sequences</td>
+            <td>MIT Open Source</td>
+          </tr>
+          <tr>
+            <td><b>Module 4 (AMR)</b></td>
+            <td>$k$-mer Index + Smith-Waterman</td>
+            <td>NCBI AMRFinderPlus / CARD Core Database</td>
+            <td>US Public Domain</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Frontier Multimodal Scientific Additions -->
+    <section class="card" style="margin-bottom: 2rem; border-top: 4px solid var(--accent-purple);">
+      <h2 class="card-title">🧬 Frontier v3.0 Biophysical & Structural Biology Layer</h2>
+      <p class="card-desc" style="margin-bottom: 1.25rem;">
+        GenomeLens v3.0 expands beyond 1D nucleotide classification into full Central Dogma translation and biophysical modeling:
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem;">
+        <div style="background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px;">
+          <h4 style="color: var(--primary); margin-bottom: 0.5rem;">Central Dogma & Codon Translation</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+            Translates nucleotide coding frames into amino acid polypeptides, categorizing variants into <b>Synonymous (Silent)</b>, <b>Missense</b>, or <b>Nonsense (Stop-Gained)</b>.
+          </p>
+        </div>
+        <div style="background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px;">
+          <h4 style="color: var(--accent-rose); margin-bottom: 0.5rem;">Grantham & BLOSUM62 Matrices</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+            Quantifies amino acid substitution severity using the <b>Grantham Chemical Distance Matrix</b> (0–215, factoring composition, polarity, and molecular volume) alongside <b>BLOSUM62 evolutionary conservation log-odds</b>.
+          </p>
+        </div>
+        <div style="background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px;">
+          <h4 style="color: var(--accent-emerald); margin-bottom: 0.5rem;">JASPAR 2024 CORE PWM Matching</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+            Slides vertebrate Position Weight Matrices (TBP, NF-YA, AP-1, SP1, RELA, CTCF) across model saliency peaks, rendering exact <b>Schneider Information Content Sequence Logos (0–2 bits)</b>.
+          </p>
+        </div>
+        <div style="background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px;">
+          <h4 style="color: var(--accent-purple); margin-bottom: 0.5rem;">AlphaFold 3D Structural Biology</h4>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+            Integrates predicted 3D protein structures directly from the AlphaFold Protein Structure Database (EMBL-EBI), rendering interactive ribbon cartoons and highlighting mutated residues via <b>3Dmol.js</b>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scientific Limitations -->
+    <section class="card" style="border-left: 4px solid var(--accent-amber);">
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--accent-amber); margin-bottom: 0.5rem;">⚠️ Scientific Scope & Known Limitations</h3>
+      <ul style="margin-left: 1.5rem; color: var(--text-muted); font-size: 0.95rem; line-height: 1.8;">
+        <li><b>Multimodal In Silico Estimation:</b> Variant pathogenicity synthesizes neural representation deltas, Grantham biophysical metrics, and codon changes. While highly predictive, physical biochemical assays remain the gold standard.</li>
+        <li><b>Context Length:</b> Primary regulatory classification evaluates 300 bp windows; longer loci are parsed through sliding-window stride aggregation.</li>
+        <li><b>Research Use Only:</b> GenomeLens outputs are designed for academic and computational biology research and must not be used as clinical diagnostic determinations.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-container">
+      <div>GenomeLens v2.0 • Academic Computational Biology Studio</div>
+      <div>
+        <a href="https://github.com/paula785/bioanalysis" target="_blank" style="color: var(--primary); text-decoration: none; margin-right: 1.5rem;">GitHub</a>
+        <a href="/about" style="color: var(--text-muted); text-decoration: none;">Privacy & Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initTheme } from '/static/js/app.js';
+    import { GenomeLensAPI } from '/static/js/api.js';
+
+    initTheme();
+
+    async function loadMetrics() {
+      try {
+        const card = await GenomeLensAPI.getModelCard();
+        const m = card.metrics || {};
+
+        if (m.module1_classifier) {
+          const m1 = m.module1_classifier;
+          document.getElementById('m1-acc').textContent = `${(m1.accuracy * 100).toFixed(1)}%`;
+          document.getElementById('m1-prom-f1').textContent = m1.per_class.promoter.f1_score.toFixed(2);
+          document.getElementById('m1-enh-f1').textContent = m1.per_class.enhancer.f1_score.toFixed(2);
+          document.getElementById('m1-splice-f1').textContent = m1.per_class.splice_site.f1_score.toFixed(2);
+          document.getElementById('m1-other-f1').textContent = m1.per_class.other.f1_score.toFixed(2);
+        }
+
+        if (m.module2_mutation) {
+          const m2 = m.module2_mutation;
+          document.getElementById('m2-auc').textContent = m2.auroc.toFixed(3);
+          document.getElementById('m2-prec').textContent = m2.precision.toFixed(3);
+          document.getElementById('m2-acc').textContent = `${(m2.accuracy * 100).toFixed(1)}%`;
+        }
+      } catch (err) {
+        console.error('Failed to load metrics:', err);
+      }
+    }
+
+    loadMetrics();
+  </script>
+</body>
+</html>

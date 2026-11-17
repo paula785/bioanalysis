@@ -106,30 +106,18 @@ if clean_ref:
         local_seq = clean_ref[start_slice:end_slice]
         st.markdown(render_dual_strand_dna(local_seq, max_display=60, start_pos=start_slice + 1), unsafe_allow_html=True)
 
-    if st.button("⚡ Predict Mutation Effect & Pathogenicity", type="primary", key="btn_run_mut"):
+    if st.button("⚡ Compare sequences", type="primary", key="btn_run_mut"):
         with st.spinner("Executing Siamese dual-tower representation and delta featurization..."):
             res = predictor.predict_mutation(clean_ref, position_1based=selected_pos, alternate_base=alt_base)
 
         st.markdown("### 📊 Variant Assessment Results")
 
-        score = res["pathogenicity_score"]
-        verdict = res["verdict"]
-
-        if res["is_harmful"]:
-            badge_type = "badge-pathogenic"
-        elif "Benign" in verdict:
-            badge_type = "badge-benign"
-        else:
-            badge_type = "badge-vus"
-
+        score = res["comparison_score"]
         v_col1, v_col2, v_col3 = st.columns([1.5, 1.5, 2])
-        v_col1.markdown("**Clinical Impact Verdict:**")
-        v_col1.markdown(f'<span class="badge {badge_type}" style="font-size: 1.1rem;">{verdict}</span>', unsafe_allow_html=True)
-        v_col2.metric("Pathogenicity Score", f"{score:.3f}", delta=f"{res['delta_gc']:+.1f}% GC")
-        v_col3.metric("K-mer Perturbation", f"{res['kmer_perturbation']:.4f}")
-
-        # Pathogenicity Progress Bar
-        st.progress(score, text=f"Pathogenicity Risk: {score * 100:.1f}%")
+        v_col1.markdown(res["verdict"])
+        v_col2.metric("Comparison score", f"{score:.3f}", delta=f"{res['delta_gc']:+.1f}% GC")
+        v_col3.metric("K-mer perturbation", f"{res['kmer_perturbation']:.4f}")
+        st.caption(f"Exploratory score using {res['score_method'].replace('_', ' ')}.")
 
         # Side-by-side Visual Diff
         st.markdown("#### 🔬 Flanking Context Diff (±10 bp window)")
@@ -164,25 +152,18 @@ if clean_ref:
             content=(
                 f"The substitution of <b>{res['reference_base']}</b> with <b>{res['alternate_base']}</b> at position "
                 f"<b>{selected_pos}</b> alters the local nucleotide spectrum by a distance of {res['kmer_perturbation']:.4f}. "
-                f"{'This perturbation is predicted to severely disrupt core regulatory binding or structural coding integrity.' if res['is_harmful'] else 'The mutation appears chemically conservative with low deleterious risk.'}"
+                "The score describes an exploratory sequence comparison."
             ),
         )
 
         # Automatic Clinical Disease Dossier Association
-        st.markdown("### 🩺 Clinical Disease Association & OMIM Dossier")
+        st.markdown("### 🩺 Illustrative disease profiles")
         disease_key = st.session_state.get("m2_disease")
-
-        # Auto-detect if not set
-        if not disease_key:
-            if "ATGGTGCACCTGACTCCTGAGGAGAAG" in clean_ref or selected_pos == 20:
-                disease_key = "sickle_cell"
-            elif "ATGGATTTATCTGCTCTTCGCGTT" in clean_ref or selected_pos == 181:
-                disease_key = "brca1"
 
         if disease_key and disease_key in DISEASE_KNOWLEDGE_BASE:
             render_clinical_disease_dossier(disease_key)
         else:
-            with st.expander("Explore Associated Clinical Disease Dossiers (Sickle Cell, BRCA1, CFTR)", expanded=True):
+            with st.expander("Explore illustrative disease profiles", expanded=True):
                 choice = st.selectbox(
                     "Select Disease Profile:",
                     ["sickle_cell", "brca1", "cftr"],

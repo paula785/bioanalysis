@@ -1,0 +1,80 @@
+{
+  "module1_classifier": {
+    "model_type": "1D-CNN (3 Conv Blocks + AdaptiveAvgPool)",
+    "accuracy": 0.8063,
+    "macro_f1": 0.8023,
+    "weighted_f1": 0.8038,
+    "per_class": {
+      "promoter": {
+        "precision": 0.9205,
+        "recall": 1.0,
+        "f1_score": 0.9586,
+        "support": 81.0
+      },
+      "enhancer": {
+        "precision": 0.9811,
+        "recall": 0.6667,
+        "f1_score": 0.7939,
+        "support": 78.0
+      },
+      "splice_site": {
+        "precision": 1.0,
+        "recall": 0.5493,
+        "f1_score": 0.7091,
+        "support": 71.0
+      },
+      "other": {
+        "precision": 0.6143,
+        "recall": 0.9556,
+        "f1_score": 0.7478,
+        "support": 90.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        81,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        52,
+        0,
+        23
+      ],
+      [
+        0,
+        1,
+        39,
+        31
+      ],
+      [
+        4,
+        0,
+        0,
+        86
+      ]
+    ],
+    "training_samples": 1280,
+    "test_samples": 320,
+    "sequence_window_bp": 300,
+    "classes": [
+      "promoter",
+      "enhancer",
+      "splice_site",
+      "other"
+    ]
+  },
+  "module2_mutation": {
+    "model_type": "Siamese Dual-Tower 1D-CNN (Contrastive Feature Extractor)",
+    "accuracy": 0.6125,
+    "auroc": 0.6964,
+    "precision": 0.6538,
+    "recall": 0.4359,
+    "f1_score": 0.5231,
+    "training_pairs": 640,
+    "test_pairs": 160,
+    "window_size_bp": 300
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "version": "3.1.0",
+  "description": "Reviewed file fingerprints identify assets; they do not establish biological provenance or model accuracy.",
+  "assets": {
+    "classifier": {
+      "files": [
+        {
+          "path": "saved_models/classifier_baseline.pt",
+          "sha256": "516395ff93c48daa808f4ac79dd89ff0d0bcee9f7ea319302e455b8f6451eed8",
+          "bytes": 416972
+        }
+      ],
+      "provenance": "Local CNN on synthetic motif-inserted sequences",
+      "prepare": "python scripts/train_classifier.py"
+    },
+    "mutation": {
+      "files": [
+        {
+          "path": "saved_models/mutation_siamese.pt",
+          "sha256": "ee3f193b124ecd5340ba1def98cfb5f66d2c7637e49b12aaf87560a7dbf9d58b",
+          "bytes": 60613
+        }
+      ],
+      "provenance": "Local Siamese CNN on synthetic motif-disruption pairs, not ClinVar",
+      "prepare": "python scripts/train_mutation.py"
+    },
+    "generator": {
+      "files": [
+        {
+          "path": "saved_models/markov_promoters.json",
+          "sha256": "249a1d0ac01b2d9d87c509b77b8a0b042a945a64cf1263925ee1dc97448afa10",
+          "bytes": 52760
+        }
+      ],
+      "provenance": "Local Markov fit; 500 synthetic sequences plus two seed examples",
+      "prepare": "python scripts/train_generator.py"
+    },
+    "amr": {
+      "files": [
+        {
+          "path": "data/processed/amr_reference_core.json",
+          "sha256": "fed889901dd31cb70c1ad73daa3ab69777e23ecd451726e16bcd28669e44715e",
+          "bytes": 5381
+        }
+      ],
+      "provenance": "Five illustrative source-defined reference records; provenance not independently audited",
+      "prepare": "python scripts/download_data.py"
+    },
+    "dnabert2": {
+      "folder": "dnabert2",
+      "repo": "zhihan1996/DNABERT-2-117M",
+      "revision": "7bce263b15377fc15361f52cfab88f8b586abda0",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "saved_models/dnabert2/model.safetensors",
+          "sha256": "9613c4b63ac70905216d377859384913dd346d40e2db287f1829c17ba2860ac7",
+          "bytes": 468289392
+        },
+        {
+          "path": "saved_models/dnabert2/config.json",
+          "sha256": "bce8012e22e74474ae45e077a6b80caadffcf17010bc11070071e22bac0822ac",
+          "bytes": 1048
+        },
+        {
+          "path": "saved_models/dnabert2/tokenizer.json",
+          "sha256": "65ccd60e5439e86fc5e35ce1e0aded941dc34b8dcdfc55fe1bc9758e0576309e",
+          "bytes": 167964
+        },
+        {
+          "path": "saved_models/dnabert2/tokenizer_config.json",
+          "sha256": "ee15ea4a12fa1233855109ec69981b60f231274e5167f878a543037cb107207b",
+          "bytes": 1188
+        },
+        {
+          "path": "saved_models/dnabert2/special_tokens_map.json",
+          "sha256": "5aa43c2f985a25296d5a5ce621c2f77376ca8091a47993c492fd5460b895b140",
+          "bytes": 732
+        },
+        {
+          "path": "saved_models/dnabert2/configuration_bert.py",
+          "sha256": "95fc868641b87bbcd7a32d2cd7b9f4769c27592e129daf167d14b5b8c74ec4c5",
+          "bytes": 1011
+        },
+        {
+          "path": "saved_models/dnabert2/bert_layers.py",
+          "sha256": "317ad7e9667980ac724c07f0174ba265c8446ca5230f6b473068ff1b911edcf9",
+          "bytes": 40690
+        },
+        {
+          "path": "saved_models/dnabert2/bert_padding.py",
+          "sha256": "44d1c68afb1f585fdc66c150d4c60f1ed44a89c006abc57d50531d71940d7421",
+          "bytes": 6099
+        },
+        {
+          "path": "saved_models/dnabert2/flash_attn_triton.py",
+          "sha256": "568d1ac3beca0b5e1df528a1f136aa19b6489a616fcf3784f33336a50bb1de81",
+          "bytes": 42737
+        }
+      ],
+      "provenance": "Pretrained provider model, locally converted safetensors container",
+      "prepare": "python scripts/assets.py download dnabert2"
+    },
+    "foundation": {
+      "folder": "nucleotide_transformer",
+      "repo": "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species",
+      "revision": "81b29e5786726d891dbf929404ef20adca5b36f1",
+      "license": "CC BY-NC-SA 4.0",
+      "files": [
+        {
+          "path": "saved_models/nucleotide_transformer/model.safetensors",
+          "sha256": "17e75af297556ea56828716d8aa539e8f12b8b625547204b74171ab91aa33569",
+          "bytes": 223642688
+        },
+        {
+          "path": "saved_models/nucleotide_transformer/config.json",
+          "sha256": "955cf0dee031936e79d94428a150dd31331024d4e11730db6002c55ac573176f",
+          "bytes": 1355
+        },
+        {
+          "path": "saved_models/nucleotide_transformer/vocab.txt",
+          "sha256": "8a569be8b916ce2d19d0a0ee1f769b33a316d69d75c1da97294518f3401dcde9",
+          "bytes": 32824
+        },
+        {
+          "path": "saved_models/nucleotide_transformer/tokenizer_config.json",
+          "sha256": "09d85e9af47dfffc536450c78052e2fdbdbc77d8d238544c1a6ad3ed2e7d27be",
+          "bytes": 972
+        },
+        {
+          "path": "saved_models/nucleotide_transformer/special_tokens_map.json",
+          "sha256": "7efdfde5ebb824dd9c3580a086d64c0872ec198d4cb616a0cba97243e2f09af1",
+          "bytes": 107
+        },
+        {
+          "path": "saved_models/nucleotide_transformer/esm_config.py",
+          "sha256": "a44e859baa08465ecdcd76b0a73f6e4fe011245a212931c403de1149ae9613ec",
+          "bytes": 14876
+        },
+        {
+          "path": "saved_models/nucleotide_transformer/modeling_esm.py",
+          "sha256": "f2b003f45d2fa4f94e92d8bbef927b719dfdd7ab7c7a95743daa2b10ab140cb3",
+          "bytes": 58205
+        }
+      ],
+      "provenance": "Pretrained provider model; downstream biological validity not established",
+      "prepare": "python scripts/assets.py download foundation"
+    }
+  }
+}

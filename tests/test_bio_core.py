@@ -12,6 +12,8 @@ from src.utils import (
     get_reverse_complement,
     compute_sequence_stats,
     parse_fasta,
+    parse_fastq,
+    parse_genbank,
     format_fasta,
 )
 from src.encoding import (
@@ -120,3 +122,91 @@ def test_kmer_extraction_and_vector():
     vec = kmer_to_vector(seq, k=3)
     assert vec.shape == (64,)
     assert np.isclose(vec.sum(), 1.0)
+
+
+def test_fastq_parser_standard():
+    fastq_text = """@read1 Homo sapiens chr1
+atgcgatc
++
+IIIIIIII
+@read2 Escherichia coli
+CGTA
++read2
+JJJJ
+"""
+    records = parse_fastq(fastq_text)
+    assert len(records) == 2
+    assert records[0] == ("read1 Homo sapiens chr1", "ATGCGATC")
+    assert records[1] == ("read2 Escherichia coli", "CGTA")
+
+
+def test_fastq_parser_multiline_with_at_and_plus_quality():
+    fastq_text = """@wrap1 paired read
+atgc
+cgta
++wrap1
+@III
++JJJ
+@read2
+TTTTAAAA
++
+FFFFFFFF
+"""
+    records = parse_fastq(fastq_text)
+    assert records == [
+        ("wrap1 paired read", "ATGCCGTA"),
+        ("read2", "TTTTAAAA"),
+    ]
+
+
+def test_fastq_parser_edge_cases():
+    assert parse_fastq("") == []
+    assert parse_fastq("   \n\n  ") == []
+    empty_seq = "@empty_read\n\n+\n\n@non_empty\nACGT\n+\nIIII\n"
+    assert parse_fastq(empty_seq) == [
+        ("empty_read", ""),
+        ("non_empty", "ACGT"),
+    ]
+    truncated = "@incomplete\nACGT\n"
+    assert parse_fastq(truncated) == []
+
+
+def test_genbank_parser_single_and_multi():
+    gb_text = """LOCUS       SCU49845     5028 bp    DNA     linear   PLN 21-JUN-1999
+DEFINITION  Saccharomyces cerevisiae TCP1-beta gene, partial cds;
+            complete sequence.
+ACCESSION   U49845
+FEATURES             Location/Qualifiers
+     source          1..18
+ORIGIN
+        1 gatcctccat atacaacg
+       19 gtatctccac
+//
+LOCUS       NM_000518    12 bp    mRNA    linear   PRI 01-JAN-2024
+DEFINITION  Homo sapiens HBB mRNA.
+ORIGIN
+        1 acatttgctt ct
+//
+"""
+    records = parse_genbank(gb_text)
+    assert len(records) == 2
+    assert records[0] == (
+        "SCU49845 - Saccharomyces cerevisiae TCP1-beta gene, partial cds; complete sequence.",
+        "GATCCTCCATATACAACGGTATCTCCAC",
+    )
+    assert records[1] == (
+        "NM_000518 - Homo sapiens HBB mRNA.",
+        "ACATTTGCTTCT",
+    )
+
+
+def test_genbank_parser_locus_only_and_indented():
+    gb_text = """
+        LOCUS       ONLY_LOCUS   8 bp DNA
+        ORIGIN
+                1 atgc cgta
+        //
+    """
+    records = parse_genbank(gb_text)
+    assert records == [("ONLY_LOCUS", "ATGCCGTA")]
+    assert parse_genbank(">fasta\nATGC") == []

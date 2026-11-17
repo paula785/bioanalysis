@@ -14,6 +14,7 @@ venv/
 
 # Pytest / Coverage
 .pytest_cache/
+.pytest_tmp/
 .coverage
 htmlcov/
 
@@ -31,3 +32,17 @@ saved_models/*.bin
 .idea/
 .DS_Store
 Thumbs.db
+
+# Frontend and generated checks
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/playwright-report/
+frontend/test-results/
+frontend/src/api/schema.check.d.ts
+artifacts/
+
+# Foundation model weights are distributed separately
+saved_models/**/*.safetensors
+saved_models/**/*.bin
+saved_models/**/.cache/

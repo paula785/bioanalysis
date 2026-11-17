@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis Studio | GenomeLens</title>
+  <meta name="description" content="GenomeLens biological analysis studio for sequence classification, mutation effect prediction, synthetic regulatory DNA generation, and antimicrobial resistance surveillance.">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <span class="brand-icon">🧬</span>
+        <span class="brand-title">GenomeLens</span>
+        <span class="brand-badge">Studio</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link">Home</a></li>
+        <li><a href="/analyze" class="nav-link active">Analysis Studio</a></li>
+        <li><a href="/gene-explorer" class="nav-link">Gene Explorer</a></li>
+        <li><a href="/learn" class="nav-link">Disease Dossiers</a></li>
+        <li><a href="/methods" class="nav-link">Methods & Models</a></li>
+        <li><a href="/about" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-btn">🌙 Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Analysis Workspace -->
+  <main class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+
+    <!-- Workspace Header -->
+    <div style="margin-bottom: 1.5rem;">
+      <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.02em;">Biological Analysis Studio</h1>
+      <p style="color: var(--text-muted); font-size: 1rem;">Select a dedicated module to run deep learning classification, variant assessment, or antimicrobial surveillance.</p>
+    </div>
+
+    <!-- Tabs Header -->
+    <div class="tabs-header">
+      <button class="tab-btn active" data-tab="tab-classifier">1️⃣ Sequence Classifier</button>
+      <button class="tab-btn" data-tab="tab-mutation">2️⃣ Mutation Predictor</button>
+      <button class="tab-btn" data-tab="tab-generator">3️⃣ Generative DNA</button>
+      <button class="tab-btn" data-tab="tab-amr">4️⃣ Resistance Detector (AMR)</button>
+    </div>
+
+    <!-- ==========================================
+         TAB 1: SEQUENCE CLASSIFIER
+         ========================================== -->
+    <section id="tab-classifier" class="tab-content active">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+          <h2 class="card-title" style="margin: 0;">Regulatory Sequence Classification</h2>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <label style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);" for="cls-preset-dropdown">Benchmarks:</label>
+            <select id="cls-preset-dropdown" class="form-select" style="font-size: 0.85rem; padding: 0.35rem 0.6rem; min-width: 250px;">
+              <option value="">-- Select Benchmark Sequence --</option>
+              <optgroup label="🏛️ Human Promoters">
+                <option value="Human HBB Promoter (Beta-Globin)">HBB Core Promoter (TATA / CCAAT)</option>
+                <option value="GAPDH Housekeeping Promoter (High GC CpG Island)">GAPDH Housekeeping (High GC CpG)</option>
+                <option value="MYC Proto-Oncogene Promoter (Oncology Master)">MYC Oncogene (E-box / G4)</option>
+              </optgroup>
+              <optgroup label="⚡ Enhancers">
+                <option value="Human Enhancer (AP-1 / SP1 Clustered)">AP-1 / SP1 Clustered Enhancer</option>
+                <option value="NF-kB Inflammatory Enhancer (RELA Element)">NF-κB Inflammatory Enhancer</option>
+              </optgroup>
+              <optgroup label="✂️ Splice Sites">
+                <option value="CFTR Intron-Exon Splice Site (Acceptor Junction)">CFTR Acceptor Splice Junction</option>
+                <option value="HBB Exon 1 Donor Splice Site (Canonical GT)">HBB Exon 1 Donor Splice Site</option>
+              </optgroup>
+              <optgroup label="🧬 Negative Controls">
+                <option value="Heterochromatin Intergenic Desert (Negative Control)">Heterochromatin Desert (2q33)</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="position: relative;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <label class="form-label" for="cls-input" style="margin: 0;">Input DNA Sequence (A, C, G, T, N) or Drag-and-Drop FASTA:</label>
+            <span style="font-size: 0.75rem; color: var(--primary); font-weight: 600;">📁 Drop .fasta / .txt file</span>
+          </div>
+          <textarea id="cls-input" class="form-textarea" rows="4" placeholder="Enter sequence (approx 300 bp) or drag and drop a FASTA file here..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <div style="display: flex; gap: 0.6rem; align-items: center;">
+            <span id="cls-len-badge" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">0 bp</span>
+            <span style="color: var(--border-color);">|</span>
+            <span id="cls-gc-badge" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">GC: 0.0%</span>
+            <button class="btn btn-secondary btn-sm" id="btn-clean-cls" title="Remove whitespace, numbers, and illegal characters">✨ Clean</button>
+            <button class="btn btn-secondary btn-sm" id="btn-revcomp-cls" title="Compute reverse complement">🔄 Rev-Comp</button>
+          </div>
+          <button class="btn btn-primary" id="btn-run-classify">Run Classification & Saliency ⚡</button>
+        </div>
+      </div>
+
+      <!-- Classification Results Card (Hidden by default) -->
+      <div id="cls-results" class="card" style="display: none; border-top: 4px solid var(--accent-emerald);">
+        <h3 class="card-title" style="margin-bottom: 1rem;">📊 Classification Output</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Predicted Class</div>
+            <div id="cls-pred-class" style="font-size: 1.4rem; font-weight: 800; color: var(--accent-emerald);">--</div>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Model Confidence</div>
+            <div id="cls-pred-conf" style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">--</div>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">GC Content</div>
+            <div id="cls-gc-content" style="font-size: 1.4rem; font-weight: 800; color: var(--text-main);">--</div>
+          </div>
+        </div>
+
+        <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Class Probability Distribution</h4>
+        <div id="cls-bar-chart" style="margin-bottom: 1.5rem;"></div>
+
+        <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">🔍 Input × Gradient Saliency Map</h4>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem;">
+          Higher peaks indicate specific nucleotide positions that drove the model's regulatory classification.
+        </p>
+        <div id="cls-saliency-chart" style="margin-bottom: 1.5rem;"></div>
+
+        <!-- Discovered Motifs & Sequence Logo -->
+        <div id="cls-motifs-section" style="margin-bottom: 1.5rem; display: none;">
+          <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">🧬 Discovered High-Attribution Motifs & JASPAR TF Annotations</h4>
+          <table class="data-table" id="cls-motifs-table" style="margin-bottom: 1rem;">
+            <thead>
+              <tr><th>Start (bp)</th><th>End (bp)</th><th>Motif 6-mer</th><th>Attribution Score</th><th>JASPAR TF Match</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div id="cls-logo-card" style="display: none; background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 0.5rem;">📊 JASPAR Transcription Factor Sequence Logo (Information Content in Bits):</div>
+            <div id="cls-logo-container"></div>
+          </div>
+        </div>
+
+        <!-- Interpretation Banner -->
+        <div style="background: var(--bg-card-subtle); border-left: 4px solid var(--primary); padding: 1rem; border-radius: 0 8px 8px 0; margin-top: 1rem;">
+          <div style="font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">💡 Biological Interpretation:</div>
+          <div id="cls-interpretation" style="color: var(--text-main); font-size: 0.95rem;"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==========================================
+         TAB 2: MUTATION PREDICTOR
+         ========================================== -->
+    <section id="tab-mutation" class="tab-content">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+          <h2 class="card-title" style="margin: 0;">Single Nucleotide Variant (SNV) Pathogenicity</h2>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm" id="btn-open-vcf-modal" style="background: linear-gradient(135deg, #0284c7, #6366f1); border: none; font-weight: 700;">🧬 Patient VCF Batch Importer</button>
+            <select id="mut-preset-dropdown" class="form-select" style="font-size: 0.85rem; padding: 0.35rem 0.6rem; min-width: 250px;">
+              <option value="">-- Select Clinical Mutation --</option>
+              <optgroup label="🩸 Hematology">
+                <option value="HBB Sickle Cell Variant (c.20A>T, p.Glu6Val)">HBB Sickle Cell (c.20A>T, p.Glu6Val)</option>
+              </optgroup>
+              <optgroup label="🎗️ Oncology">
+                <option value="BRCA1 Pathogenic Missense SNV (c.181T>G, p.Cys61Gly)">BRCA1 Cys61Gly (RING Domain)</option>
+                <option value="TP53 Li-Fraumeni Hotspot (c.818G>A, p.Arg273His)">TP53 Arg273His (DNA Binding Core)</option>
+                <option value="BRAF V600E Kinase Mutation (c.1799T>A, p.Val600Glu)">BRAF Val600Glu (Kinase Loop)</option>
+              </optgroup>
+              <optgroup label="🫁 Pulmonology & Neurology">
+                <option value="CFTR G542X Nonsense Mutation (c.1624G>T, p.Gly542Ter)">CFTR Gly542Ter (Nonsense Stop)</option>
+                <option value="APOE e4 Alzheimer's Risk (c.388T>C, p.Cys130Arg)">APOE ε4 Risk (c.388T>C, p.Cys130Arg)</option>
+              </optgroup>
+              <optgroup label="🛡️ Controls">
+                <option value="HBB Synonymous Benign Variant (c.27G>A, p.Lys9=)">HBB Benign Silent (c.27G>A)</option>
+                <option value="TP53 Premature Stop Codon (c.637C>T, p.Arg213Ter)">TP53 Radical Nonsense (c.637C>T)</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <!-- Universal Multi-Omics Variant Resolver Bar -->
+        <div style="background: var(--bg-card-subtle); padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 260px;">
+            <label style="font-size: 0.85rem; font-weight: 700; color: var(--primary); white-space: nowrap;">🩺 Universal Resolver:</label>
+            <input type="text" id="rs-query-input" class="form-input" placeholder="e.g. rs334, rs28897700" style="padding: 0.35rem 0.6rem; font-size: 0.85rem; max-width: 180px;">
+            <button class="btn btn-secondary btn-sm" id="btn-resolve-variant">Resolve 🔍</button>
+          </div>
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+            <span style="font-size: 0.75rem; color: var(--text-muted); align-self: center;">Quick Controls:</span>
+            <button class="btn btn-secondary btn-sm" id="btn-quick-rs334" style="font-size: 0.75rem;">rs334 (Sickle Cell)</button>
+            <button class="btn btn-secondary btn-sm" id="btn-quick-rs28897700" style="font-size: 0.75rem;">rs28897700 (BRCA1)</button>
+            <button class="btn btn-secondary btn-sm" id="btn-quick-rs183188" style="font-size: 0.75rem;">rs183188 (Benign)</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="mut-ref-input">Wild-Type Reference DNA Sequence:</label>
+          <textarea id="mut-ref-input" class="form-textarea" rows="3" placeholder="Enter reference sequence..."></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="mut-pos">Mutation Position (1-Based):</label>
+            <input type="number" id="mut-pos" class="form-input" min="1" value="181">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Wild-Type Base at Pos:</label>
+            <div id="mut-wt-base" style="font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; font-weight: 700; color: var(--primary); padding-top: 0.4rem;">T</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mut-alt-base">Alternate (Mutated) Base:</label>
+            <select id="mut-alt-base" class="form-select">
+              <option value="A">A</option>
+              <option value="C">C</option>
+              <option value="G" selected>G</option>
+              <option value="T">T</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btn-run-mutation">Predict Mutation Impact ⚡</button>
+      </div>
+
+      <!-- Mutation Results Card -->
+      <div id="mut-results" class="card" style="display: none; border-top: 4px solid var(--accent-rose);">
+        <h3 class="card-title" style="margin-bottom: 1rem;">🔬 Variant Assessment Output</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Clinical Verdict</div>
+            <div id="mut-verdict" style="font-size: 1.25rem; font-weight: 800; color: var(--accent-rose);">--</div>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Pathogenicity Risk</div>
+            <div id="mut-score" style="font-size: 1.4rem; font-weight: 800; color: var(--text-main);">--</div>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">K-mer Perturbation</div>
+            <div id="mut-kmer" style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">--</div>
+          </div>
+        </div>
+
+        <!-- Risk Progress Bar -->
+        <div style="margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px;">
+            <span>Benign (0.0)</span>
+            <span>Pathogenic (1.0)</span>
+          </div>
+          <div class="progress-bar-container">
+            <div id="mut-progress-fill" class="progress-bar-fill" style="width: 0%; background: var(--accent-rose);"></div>
+          </div>
+        </div>
+
+        <!-- Flanking Context Diff -->
+        <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">Flanking Context Diff (±10 bp Window)</h4>
+        <div class="grid-2" style="margin-bottom: 1.5rem;">
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Wild-Type Context:</div>
+            <code id="mut-wt-flank" style="font-size: 1.1rem; color: var(--primary); font-family: 'JetBrains Mono', monospace;">--</code>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px; border: 1px solid var(--border-color);">
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Mutated Context:</div>
+            <code id="mut-mut-flank" style="font-size: 1.1rem; color: var(--accent-rose); font-family: 'JetBrains Mono', monospace;">--</code>
+          </div>
+        </div>
+
+        <!-- Central Dogma: Codon & Amino Acid Consequence Card -->
+        <div id="mut-codon-card" style="margin-bottom: 1.5rem; background: var(--bg-card-subtle); padding: 1.25rem; border-radius: 8px; border-left: 4px solid var(--primary);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--text-main);">🧬 Central Dogma: Codon & Amino Acid Consequence</h4>
+            <span id="mut-variant-type-badge" class="badge" style="background: rgba(2, 132, 199, 0.2); color: var(--primary); font-size: 0.85rem;">--</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 0.75rem;">
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Codon Substitution</div>
+              <div id="mut-codon-swap" style="font-family: monospace; font-size: 1.15rem; font-weight: 800; color: var(--primary);">--</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Amino Acid Swap (HGVS.p)</div>
+              <div id="mut-aa-swap" style="font-family: monospace; font-size: 1.15rem; font-weight: 800; color: var(--accent-rose);">--</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Grantham Chemical Distance</div>
+              <div id="mut-grantham" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">--</div>
+            </div>
+            <div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">BLOSUM62 Evolutionary Score</div>
+              <div id="mut-blosum" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">--</div>
+            </div>
+          </div>
+          <div id="mut-gnomad-badge" style="font-size: 0.85rem; color: var(--text-muted); padding: 0.4rem 0.6rem; border-radius: 6px; background: rgba(255,255,255,0.03);"></div>
+        </div>
+
+        <!-- 3D Protein Structure Viewer Card -->
+        <div id="mut-3d-section" style="margin-bottom: 1.5rem; display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h4 style="font-size: 1.05rem; font-weight: 700; margin: 0;">🔮 Interactive 3D Protein Structure (AlphaFold)</h4>
+            <span id="mut-3d-label" style="font-size: 0.85rem; color: var(--primary); font-weight: 600;">--</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+            Click and drag to rotate, scroll to zoom. The mutated residue is highlighted in prominent red spacefill.
+          </p>
+          <div id="mut-3dmol-viewer" style="width: 100%; height: 350px; position: relative; border-radius: 8px; overflow: hidden; background: #0b1120; border: 1px solid var(--border-color);"></div>
+        </div>
+
+        <!-- Interpretation -->
+        <div style="background: var(--bg-card-subtle); border-left: 4px solid var(--accent-rose); padding: 1rem; border-radius: 0 8px 8px 0;">
+          <div style="font-weight: 700; color: var(--accent-rose); margin-bottom: 0.25rem;">💡 Biochemical Interpretation:</div>
+          <div id="mut-interpretation" style="color: var(--text-main); font-size: 0.95rem;"></div>
+        </div>
+
+        <!-- Disease Link -->
+        <div id="mut-disease-link-box" style="margin-top: 1rem; display: none;">
+          <a id="mut-disease-link" href="/learn" class="btn btn-secondary btn-sm">Read Complete Clinical Disease Dossier ↗</a>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==========================================
+         TAB 3: GENERATIVE DNA
+         ========================================== -->
+    <section id="tab-generator" class="tab-content">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <h2 class="card-title">De Novo Synthetic Promoter Synthesis</h2>
+        <p class="card-desc" style="margin-bottom: 1rem;">
+          Synthesizes novel regulatory sequences preserving endogenous 5-mer transition syntax.
+          Every sequence is automatically audited by Module 1 for biological promoter fidelity.
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+          <div class="form-group">
+            <label class="form-label" for="gen-count">Sequence Count:</label>
+            <input type="number" id="gen-count" class="form-input" min="1" max="10" value="4">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gen-length">Sequence Length (bp):</label>
+            <input type="number" id="gen-length" class="form-input" min="100" max="500" value="250" step="25">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gen-seed">Optional Seed 5-mer:</label>
+            <input type="text" id="gen-seed" class="form-input" value="TATAA" maxlength="5">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btn-run-generate">Synthesize Promoters ✨</button>
+      </div>
+
+      <!-- Generated Sequences Portfolio -->
+      <div id="gen-results" class="card" style="display: none; border-top: 4px solid var(--accent-purple);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 class="card-title" style="margin: 0;">🧬 Synthetic Sequence Portfolio</h3>
+          <button class="btn btn-secondary btn-sm" id="btn-download-fasta">Download All (FASTA) 📥</button>
+        </div>
+
+        <div id="gen-sequences-list" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+      </div>
+    </section>
+
+
+    <!-- ==========================================
+         TAB 4: RESISTANCE DETECTOR (AMR)
+         ========================================== -->
+    <section id="tab-amr" class="tab-content">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+          <h2 class="card-title" style="margin: 0;">Antimicrobial Resistance (AMR) Surveillance</h2>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-secondary btn-sm" id="btn-load-amr-tem">📌 Load: blaTEM-1 (Ampicillin)</button>
+            <button class="btn btn-secondary btn-sm" id="btn-load-amr-mec">📌 Load: mecA (MRSA)</button>
+            <button class="btn btn-secondary btn-sm" id="btn-load-amr-clean">📌 Load: Negative Control</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="amr-input">Input Bacterial DNA Contig (or paste FASTA):</label>
+          <textarea id="amr-input" class="form-textarea" rows="4" placeholder="Enter bacterial sequence..."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <label style="font-size: 0.9rem; font-weight: 600;">
+              Min Identity:
+              <input type="number" id="amr-min-id" class="form-input" style="width: 80px; display: inline-block; margin-left: 0.5rem;" min="50" max="100" value="70"> %
+            </label>
+            <label style="font-size: 0.9rem; display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+              <input type="checkbox" id="amr-rev-check" checked> Check Both Strands
+            </label>
+          </div>
+          <button class="btn btn-primary" id="btn-run-amr">Scan Contig for AMR 🛡️</button>
+        </div>
+      </div>
+
+      <!-- AMR Results -->
+      <div id="amr-results" class="card" style="display: none; border-top: 4px solid var(--primary);">
+        <h3 class="card-title" style="margin-bottom: 1rem;">📋 Surveillance Report</h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Resistance Genes Found</div>
+            <div id="amr-hits-count" style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">0</div>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 1rem; border-radius: 8px;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Top Alignment Identity</div>
+            <div id="amr-top-identity" style="font-size: 1.4rem; font-weight: 800; color: var(--text-main);">0.0%</div>
+          </div>
+        </div>
+
+        <!-- Hits Table -->
+        <table class="data-table" id="amr-hits-table" style="margin-bottom: 1.5rem;">
+          <thead>
+            <tr><th>Gene</th><th>Drug Class</th><th>Mechanism</th><th>Identity %</th><th>Strand</th><th>Locus Range</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <!-- Antibiotic Pharmacology Guidance Matrix -->
+        <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">💊 Clinical Antibiotic Pharmacology & Therapeutic Guidance</h4>
+        <table class="data-table" style="margin-bottom: 1.5rem;">
+          <thead>
+            <tr><th>Antibiotic Family</th><th>Susceptibility Impact</th><th>Actionable Clinical Mechanism</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Ampicillin / Penicillins</b></td><td><span class="badge badge-pathogenic">Resistant</span></td><td>Beta-lactam ring cleaved by serine beta-lactamase or PBP target altered.</td></tr>
+            <tr><td><b>Cephalosporins (1st-3rd Gen)</b></td><td><span class="badge badge-pathogenic">Resistant (MRSA / ESBL)</span></td><td>Refractory to PBP2a binding. Ineffective for MRSA bacteremia.</td></tr>
+            <tr><td><b>Beta-Lactam / Inhibitor (Pip-Tazo)</b></td><td><span class="badge badge-vus">Conditional</span></td><td>Active against TEM-1 if inhibitor-sensitive; inactive against mecA.</td></tr>
+            <tr><td><b>Glycopeptides (Vancomycin)</b></td><td><span class="badge badge-benign">Susceptible (MRSA First-Line)</span></td><td>Binds D-Ala-D-Ala; AUC-guided therapeutic drug monitoring required.</td></tr>
+            <tr><td><b>Lipopeptides (Daptomycin)</b></td><td><span class="badge badge-benign">Susceptible Alternative</span></td><td>Membrane depolarizer; preferred for bacteremia & right-sided endocarditis.</td></tr>
+          </tbody>
+        </table>
+
+        <!-- Interpretation -->
+        <div style="background: var(--bg-card-subtle); border-left: 4px solid var(--primary); padding: 1rem; border-radius: 0 8px 8px 0;">
+          <div style="font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">💡 Surveillance Interpretation:</div>
+          <div id="amr-interpretation" style="color: var(--text-main); font-size: 0.95rem;"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div>GenomeLens v2.0 • Academic Computational Biology Studio</div>
+      <div>
+        <a href="https://github.com/paula785/bioanalysis" target="_blank" style="color: var(--primary); text-decoration: none; margin-right: 1.5rem;">GitHub</a>
+        <a href="/methods" style="color: var(--text-muted); text-decoration: none; margin-right: 1.5rem;">Methods & Metrics</a>
+        <a href="/about" style="color: var(--text-muted); text-decoration: none;">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       MODAL: PATIENT VCF EXOME BATCH IMPORTER
+       ========================================== -->
+  <div id="vcf-modal-overlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 9999; align-items: center; justify-content: center; padding: 1.5rem;">
+    <div class="card" style="max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; border-top: 4px solid var(--primary); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+        <div>
+          <h2 class="card-title" style="margin: 0; font-size: 1.3rem;">🧬 Whole-Exome Patient VCF (Variant Call Format) Batch Importer</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+            A complete human genome spans 3.2 billion base pairs (~3.2 GB). In clinical genomics, patient exomes are analyzed via VCF files capturing only the 0.1% polymorphic variant sites.
+          </p>
+        </div>
+        <button id="btn-close-vcf-modal" style="background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+        <label class="form-label" style="margin: 0;" for="vcf-raw-input">Paste VCF 4.2 text lines (CHROM, POS, ID, REF, ALT, INFO...):</label>
+        <button class="btn btn-secondary btn-sm" id="btn-load-sample-vcf">📌 Load Sample Clinical Exome (6 Variants)</button>
+      </div>
+
+      <textarea id="vcf-raw-input" class="form-textarea" rows="6" placeholder="#CHROM&#9;POS&#9;ID&#9;REF&#9;ALT&#9;QUAL&#9;FILTER&#9;INFO&#10;11&#9;20&#9;rs334&#9;A&#9;T&#9;99&#9;PASS&#9;GENE=HBB;CLNSIG=Pathogenic" style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; margin-bottom: 1rem;"></textarea>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Supports standard GRCh38 / Ensembl coordinate callsets</span>
+        <button class="btn btn-primary" id="btn-run-vcf-batch">Run Multi-Variant Clinical Assessment 🚀</button>
+      </div>
+
+      <!-- VCF Batch Results Container -->
+      <div id="vcf-batch-results" style="display: none; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
+          <div style="background: var(--bg-card-subtle); padding: 0.75rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Total Variants</div>
+            <div id="vcf-stat-total" style="font-size: 1.4rem; font-weight: 800; color: var(--primary);">0</div>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 0.75rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Pathogenic</div>
+            <div id="vcf-stat-pathogenic" style="font-size: 1.4rem; font-weight: 800; color: #ef4444;">0</div>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 0.75rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Benign</div>
+            <div id="vcf-stat-benign" style="font-size: 1.4rem; font-weight: 800; color: #10b981;">0</div>
+          </div>
+          <div style="background: var(--bg-card-subtle); padding: 0.75rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">VUS</div>
+            <div id="vcf-stat-vus" style="font-size: 1.4rem; font-weight: 800; color: #f59e0b;">0</div>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="data-table" id="vcf-variants-table" style="font-size: 0.85rem;">
+            <thead>
+              <tr>
+                <th>Variant ID</th>
+                <th>Chr:Pos</th>
+                <th>Gene</th>
+                <th>Consequence</th>
+                <th>Type</th>
+                <th>Grantham</th>
+                <th>Verdict</th>
+                <th>3D Structure</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/analyze.js?v=3.2"></script>
+</body>
+</html>

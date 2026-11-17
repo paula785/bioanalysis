@@ -41,7 +41,9 @@ def test_all_modules_with_real_cases():
         "AAGACAGGTTTAAGGAGACCAATAGAAACTGGGCATGTGGAGACAGAGAAGACTCTTGGGTTTCTGATAGGCACTGACT"
         "CTCTCTGCCTATTGGTCTATTTTCCCACCCTTAGGCTGCTGGTGGTCTACCCTTGGACCCAGAGGTTCTTTGAGTCCTT"
     )
-    print(f"Sequence Length: {len(hbb_promoter)} bp | GC Content: {calculate_gc_content(hbb_promoter)}%")
+    print(
+        f"Sequence Length: {len(hbb_promoter)} bp | GC Content: {calculate_gc_content(hbb_promoter)}%"
+    )
 
     t0 = time.perf_counter()
     classifier = SequenceClassifierPredictor()
@@ -49,11 +51,15 @@ def test_all_modules_with_real_cases():
 
     t0 = time.perf_counter()
     cls_res = classifier.predict(hbb_promoter)
-    saliency, top_motifs = classifier.compute_saliency(hbb_promoter, target_class=cls_res["predicted_class"])
+    saliency, top_motifs = classifier.compute_saliency(
+        hbb_promoter, target_class=cls_res["predicted_class"]
+    )
     t_infer = (time.perf_counter() - t0) * 1000
 
     print(f"-> Model Load Time: {t_load:.1f} ms | Inference + Saliency Time: {t_infer:.1f} ms")
-    print(f"-> Predicted Class: {cls_res['predicted_class'].upper()} (Confidence: {cls_res['confidence'] * 100:.1f}%)")
+    print(
+        f"-> Predicted Class: {cls_res['predicted_class'].upper()} (Confidence: {cls_res['confidence'] * 100:.1f}%)"
+    )
     print(f"-> Class Probabilities: {cls_res['probabilities']}")
     print(f"-> Top Discovered Salient Motifs: {top_motifs[:2]}")
 
@@ -74,7 +80,9 @@ def test_all_modules_with_real_cases():
     splice_res = classifier.predict(cftr_splice)
     t_infer_splice = (time.perf_counter() - t0) * 1000
     print(f"-> Inference Time: {t_infer_splice:.1f} ms")
-    print(f"-> Predicted Class: {splice_res['predicted_class'].upper()} (Confidence: {splice_res['confidence'] * 100:.1f}%)")
+    print(
+        f"-> Predicted Class: {splice_res['predicted_class'].upper()} (Confidence: {splice_res['confidence'] * 100:.1f}%)"
+    )
     print("[PASS] Case 2 completed successfully.")
 
     # =========================================================================
@@ -94,7 +102,9 @@ def test_all_modules_with_real_cases():
     print(f"-> Mutation: Pos 181 T > G | Inference Time: {t_mut:.1f} ms")
     print(f"-> Pathogenicity Risk Score: {mut_res['pathogenicity_score']:.3f} / 1.000")
     print(f"-> Clinical Verdict: {mut_res['verdict']}")
-    print(f"-> Delta GC: {mut_res['delta_gc']:+.2f}% | K-mer Perturbation: {mut_res['kmer_perturbation']:.4f}")
+    print(
+        f"-> Delta GC: {mut_res['delta_gc']:+.2f}% | K-mer Perturbation: {mut_res['kmer_perturbation']:.4f}"
+    )
     print(f"-> Wildtype Window: {mut_res['flanking_window_wt']}")
     print(f"-> Mutated Window:  {mut_res['flanking_window_mut']}")
 
@@ -132,7 +142,9 @@ def test_all_modules_with_real_cases():
     for i, item in enumerate(syn_batch):
         # Grade with Module 1
         m1_eval = classifier.predict(item["sequence"])
-        print(f"   Seq #{i+1}: Length={item['length']} bp | GC={item['gc_content']}% | Top Class={m1_eval['predicted_class']} (Prob={m1_eval['confidence']*100:.1f}%)")
+        print(
+            f"   Seq #{i+1}: Length={item['length']} bp | GC={item['gc_content']}% | Top Class={m1_eval['predicted_class']} (Prob={m1_eval['confidence']*100:.1f}%)"
+        )
 
     assert len(syn_batch) == 5
     print("[PASS] Case 5 completed successfully.")
@@ -163,7 +175,9 @@ def test_all_modules_with_real_cases():
         print(f"   Target Antibiotic Class: {top_hit['drug_class']}")
         print(f"   Biochemical Mechanism: {top_hit['mechanism']}")
         print(f"   Alignment Identity: {top_hit['identity_pct']:.1f}%")
-        print(f"   Locus Coordinates: {top_hit['match_start']} to {top_hit['match_end']} (Strand: {top_hit['strand']})")
+        print(
+            f"   Locus Coordinates: {top_hit['match_start']} to {top_hit['match_end']} (Strand: {top_hit['strand']})"
+        )
         assert top_hit["gene_symbol"] == "blaTEM-1"
         assert top_hit["identity_pct"] >= 75.0
     print("[PASS] Case 6 completed successfully.")

@@ -6,13 +6,19 @@ and a 1D Convolutional VAE for synthesizing regulatory sequences.
 """
 
 from collections import defaultdict
+from pathlib import Path
+import json
 import random
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import torch
 import torch.nn as nn
 
 from src.utils import calculate_gc_content, sanitize_dna_sequence
+
+DEFAULT_MARKOV_PATH = (
+    Path(__file__).resolve().parent.parent.parent / "saved_models" / "markov_promoters.json"
+)
 
 
 class MarkovDNAGenerator:
@@ -21,12 +27,38 @@ class MarkovDNAGenerator:
     Guarantees biological k-mer syntax preservation without mode collapse.
     """
 
-    def __init__(self, order: int = 5):
+    def __init__(self, order: int = 5, model_path: Optional[str] = None):
         self.order = order
         # Map: kmer -> Counter of next base {A, C, G, T}
         self.transitions = defaultdict(lambda: defaultdict(int))
         self.start_kmers = []
         self.is_fitted = False
+
+        path_to_load = model_path or (
+            str(DEFAULT_MARKOV_PATH) if DEFAULT_MARKOV_PATH.exists() else None
+        )
+        if path_to_load and Path(path_to_load).exists():
+            self.load(path_to_load)
+
+    def save(self, path: str):
+        """Saves transition table and start k-mers to JSON."""
+        data = {
+            "order": self.order,
+            "start_kmers": self.start_kmers,
+            "transitions": {k: dict(v) for k, v in self.transitions.items()},
+        }
+        Path(path).write_text(json.dumps(data), encoding="utf-8")
+
+    def load(self, path: str):
+        """Loads transition table and start k-mers from JSON."""
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        self.order = data.get("order", 5)
+        self.start_kmers = data.get("start_kmers", [])
+        self.transitions = defaultdict(lambda: defaultdict(int))
+        for k, v in data.get("transitions", {}).items():
+            for base, count in v.items():
+                self.transitions[k][base] = count
+        self.is_fitted = len(self.start_kmers) > 0
 
     def fit(self, sequences: List[str]):
         """
@@ -51,8 +83,7 @@ class MarkovDNAGenerator:
         Generates a synthetic DNA sequence of exact target length.
         """
         if not self.is_fitted or not self.start_kmers:
-            # Fallback uniform generator if not fitted
-            return "".join(random.choices("ACGT", weights=[0.25, 0.25, 0.25, 0.25], k=length))
+            raise RuntimeError("Fitted Markov transitions are unavailable.")
 
         # Choose start k-mer
         if seed_kmer and len(seed_kmer) == self.order and seed_kmer in self.transitions:
@@ -77,19 +108,21 @@ class MarkovDNAGenerator:
 
         return "".join(generated[:length])
 
-    def generate_batch(self, count: int = 5, length: int = 300) -> List[Dict[str, any]]:
+    def generate_batch(self, count: int = 5, length: int = 300) -> List[Dict[str, Any]]:
         """
         Generates N sequences and returns biological metrics for each.
         """
         results = []
         for i in range(count):
             seq = self.generate(length=length)
-            results.append({
-                "id": f"synthetic_seq_{i + 1:02d}",
-                "sequence": seq,
-                "length": len(seq),
-                "gc_content": calculate_gc_content(seq),
-            })
+            results.append(
+                {
+                    "id": f"synthetic_seq_{i + 1:02d}",
+                    "sequence": seq,
+                    "length": len(seq),
+                    "gc_content": calculate_gc_content(seq),
+                }
+            )
         return results
 
 
@@ -138,7 +171,9 @@ class ConvVAE(nn.Module):
     def decode(self, z: torch.Tensor) -> torch.Tensor:
         h = self.decoder_fc(z).view(-1, 128, 25)
         # Upsample along length dimension to exact target seq_len
-        h_upsampled = nn.functional.interpolate(h, size=self.seq_len, mode="linear", align_corners=False)
+        h_upsampled = nn.functional.interpolate(
+            h, size=self.seq_len, mode="linear", align_corners=False
+        )
         return self.decoder_conv(h_upsampled)
 
     def forward(self, x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:

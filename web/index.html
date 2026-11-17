@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GenomeLens | DNA Sequence Intelligence Platform</title>
+  <meta name="description" content="An open-source deep learning and computational genomics studio for sequence classification, mutation pathogenicity scoring, generative regulatory DNA, and antimicrobial resistance surveillance.">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="nav-brand">
+        <span class="brand-icon">🧬</span>
+        <span class="brand-title">GenomeLens</span>
+        <span class="brand-badge">v2.0 Open Source</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link active">Home</a></li>
+        <li><a href="/analyze" class="nav-link">Analysis Studio</a></li>
+        <li><a href="/gene-explorer" class="nav-link">Gene Explorer</a></li>
+        <li><a href="/learn" class="nav-link">Disease Dossiers</a></li>
+        <li><a href="/methods" class="nav-link">Methods & Models</a></li>
+        <li><a href="/about" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button id="theme-toggle-btn" class="theme-btn">🌙 Dark Mode</button>
+        <a href="/analyze" class="btn btn-primary btn-sm">Launch Studio ⚡</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-pill">
+          <span>✨</span> Powered by PyTorch & InstaDeep Nucleotide Transformer v2
+        </div>
+        <h1 class="hero-heading">
+          Genomic Sequence Intelligence <br/>
+          <span class="hero-gradient">Fast, Accurate & Fully Open-Source</span>
+        </h1>
+        <p class="hero-lead">
+          A unified computational biology studio combining regulatory sequence classification,
+          variant pathogenicity scoring, de novo promoter generation, and antimicrobial resistance detection.
+          Runs entirely in-memory with complete patient data privacy.
+        </p>
+        <div class="hero-cta">
+          <a href="/analyze" class="btn btn-primary">Start Analysis ⚡</a>
+          <a href="/gene-explorer" class="btn btn-secondary">Explore 1,605 bp HBB Gene 🧬</a>
+          <a href="https://github.com/paula785/bioanalysis" target="_blank" class="btn btn-secondary">GitHub Repository ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Live DNA Sandbox -->
+    <section class="container" style="margin-bottom: 3.5rem;">
+      <div class="card" style="border-top: 4px solid var(--primary);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <h2 class="card-title" style="margin: 0;">🔬 Live DNA Sequence & Helix Sandbox</h2>
+            <p class="card-desc">Type, paste, or select a pre-loaded sequence to inspect nucleotide metrics and Watson-Crick base pairing in real-time:</p>
+          </div>
+          <div style="min-width: 260px;">
+            <select id="sandbox-presets" class="form-select">
+              <option value="">-- Choose a Biological Preset --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <textarea id="sandbox-input" class="form-textarea" rows="3" placeholder="Paste DNA sequence (A, C, G, T)..."></textarea>
+        </div>
+
+        <!-- Metric Badges Row -->
+        <div id="sandbox-metrics" style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+          <div class="badge badge-enhancer" id="m-len" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">Length: 0 bp</div>
+          <div class="badge badge-promoter" id="m-gc" style="font-size: 0.9rem; padding: 0.4rem 0.8rem;">GC Content: 0.0%</div>
+          <div class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid #10b981; font-size: 0.9rem; padding: 0.4rem 0.8rem;" id="m-a">A: 0%</div>
+          <div class="badge" style="background: rgba(2, 132, 199, 0.15); color: #0284c7; border: 1px solid #0284c7; font-size: 0.9rem; padding: 0.4rem 0.8rem;" id="m-c">C: 0%</div>
+          <div class="badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid #f59e0b; font-size: 0.9rem; padding: 0.4rem 0.8rem;" id="m-g">G: 0%</div>
+          <div class="badge" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #ef4444; font-size: 0.9rem; padding: 0.4rem 0.8rem;" id="m-t">T: 0%</div>
+        </div>
+
+        <!-- Watson-Crick Dual-Strand Helix -->
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem;">🧬 Complementary Watson-Crick Base-Pairing Track</h3>
+        <div id="sandbox-helix"></div>
+      </div>
+    </section>
+
+    <!-- The 4 Core Engines Grid -->
+    <section class="container" style="margin-bottom: 4rem;">
+      <div style="text-align: center; margin-bottom: 2.5rem;">
+        <h2 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.02em;">Four Pillars of Sequence Intelligence</h2>
+        <p style="color: var(--text-muted); font-size: 1.05rem;">Engineered for high-throughput computational biology and clinical education.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card" style="border-top: 3px solid var(--accent-emerald);">
+          <div style="font-size: 2rem; margin-bottom: 0.75rem;">1️⃣</div>
+          <h3 class="card-title">Sequence Classifier</h3>
+          <p class="card-desc">
+            Classifies non-coding DNA into <b>Promoters, Enhancers, Splice Sites</b>, or <b>Genomic Background</b>.
+            Computes Input*Grad saliency maps to discover active transcription factor motifs.
+          </p>
+          <div style="margin-top: 1rem;">
+            <span class="badge badge-promoter">1D-CNN</span>
+            <span class="badge badge-enhancer">Saliency Maps</span>
+          </div>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-rose);">
+          <div style="font-size: 2rem; margin-bottom: 0.75rem;">2️⃣</div>
+          <h3 class="card-title">Mutation Predictor</h3>
+          <p class="card-desc">
+            Evaluates Single Nucleotide Variants (SNVs) using a <b>Siamese Dual-Tower Neural Network</b> and k-mer shift analysis.
+            Directly mapped to <b>ClinVar and OMIM disease dossiers</b>.
+          </p>
+          <div style="margin-top: 1rem;">
+            <span class="badge badge-pathogenic">Siamese Net</span>
+            <span class="badge badge-vus">ClinVar Benchmarks</span>
+          </div>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--accent-purple);">
+          <div style="font-size: 2rem; margin-bottom: 0.75rem;">3️⃣</div>
+          <h3 class="card-title">Generative DNA</h3>
+          <p class="card-desc">
+            Synthesizes novel synthetic promoters using an <b>Order-5 Markov Chain</b> and Conv-VAE.
+            Automatically verified by Module 1 for biological GC-content and regulatory syntax.
+          </p>
+          <div style="margin-top: 1rem;">
+            <span class="badge badge-splice">Markov Order-5</span>
+            <span class="badge badge-promoter">Fidelity Gate</span>
+          </div>
+        </div>
+
+        <div class="card" style="border-top: 3px solid var(--primary);">
+          <div style="font-size: 2rem; margin-bottom: 0.75rem;">4️⃣</div>
+          <h3 class="card-title">Resistance (AMR)</h3>
+          <p class="card-desc">
+            Surveillance of bacterial contigs against <b>NCBI AMRFinderPlus core reference genes</b>.
+            Pinpoints exact locus coordinates, targeted antibiotic drug families, and clinical pharmacology.
+          </p>
+          <div style="margin-top: 1rem;">
+            <span class="badge badge-enhancer">Smith-Waterman</span>
+            <span class="badge badge-benign">NCBI AMRFinder</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div>
+        <span style="font-weight: 700; color: var(--text-main);">GenomeLens v2.0</span> •
+        Academic Computational Biology Studio • MIT Licensed
+      </div>
+      <div>
+        <a href="https://github.com/paula785/bioanalysis" target="_blank" style="color: var(--primary); text-decoration: none; margin-right: 1.5rem;">GitHub Repository</a>
+        <a href="/methods" style="color: var(--text-muted); text-decoration: none; margin-right: 1.5rem;">Methods & Metrics</a>
+        <a href="/about" style="color: var(--text-muted); text-decoration: none;">Privacy & Disclaimer</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initTheme, showToast } from '/static/js/app.js';
+    import { GenomeLensAPI } from '/static/js/api.js';
+    import { renderDualStrandHelix } from '/static/js/helix.js';
+
+    initTheme();
+
+    const presetsSelect = document.getElementById('sandbox-presets');
+    const inputArea = document.getElementById('sandbox-input');
+    const helixContainer = document.getElementById('sandbox-helix');
+
+    let cachedPresets = {};
+
+    async function loadPresets() {
+      try {
+        const data = await GenomeLensAPI.getExamples();
+        cachedPresets = data.presets || {};
+        Object.keys(cachedPresets).forEach(key => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = `${key} (${cachedPresets[key].type})`;
+          presetsSelect.appendChild(opt);
+        });
+
+        // Default to Human HBB promoter
+        const defaultKey = 'Human HBB Promoter (Beta-Globin)';
+        if (cachedPresets[defaultKey]) {
+          presetsSelect.value = defaultKey;
+          inputArea.value = cachedPresets[defaultKey].sequence;
+          updateSandbox(inputArea.value);
+        }
+      } catch (err) {
+        console.error('Failed to load presets:', err);
+      }
+    }
+
+    function updateSandbox(rawSeq) {
+      const clean = (rawSeq || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+      const len = clean.length;
+
+      let a = 0, c = 0, g = 0, t = 0;
+      for (const char of clean) {
+        if (char === 'A') a++;
+        else if (char === 'C') c++;
+        else if (char === 'G') g++;
+        else if (char === 'T') t++;
+      }
+
+      const gc = len > 0 ? (((g + c) / len) * 100).toFixed(1) : '0.0';
+      const aPct = len > 0 ? ((a / len) * 100).toFixed(1) : '0';
+      const cPct = len > 0 ? ((c / len) * 100).toFixed(1) : '0';
+      const gPct = len > 0 ? ((g / len) * 100).toFixed(1) : '0';
+      const tPct = len > 0 ? ((t / len) * 100).toFixed(1) : '0';
+
+      document.getElementById('m-len').textContent = `Length: ${len.toLocaleString()} bp`;
+      document.getElementById('m-gc').textContent = `GC Content: ${gc}%`;
+      document.getElementById('m-a').textContent = `A: ${aPct}%`;
+      document.getElementById('m-c').textContent = `C: ${cPct}%`;
+      document.getElementById('m-g').textContent = `G: ${gPct}%`;
+      document.getElementById('m-t').textContent = `T: ${tPct}%`;
+
+      renderDualStrandHelix(helixContainer, clean, { maxDisplay: 70 });
+    }
+
+    presetsSelect.addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (val && cachedPresets[val]) {
+        inputArea.value = cachedPresets[val].sequence;
+        updateSandbox(inputArea.value);
+      }
+    });
+
+    inputArea.addEventListener('input', (e) => {
+      updateSandbox(e.target.value);
+    });
+
+    loadPresets();
+  </script>
+</body>
+</html>
