@@ -27,8 +27,48 @@ SPECS = {
     },
     "amr": {
         "files": ["data/processed/amr_reference_core.json"],
-        "provenance": "Five illustrative source-defined reference records; provenance not independently audited",
+        "provenance": "Ten source-defined public-domain AMR reference genes (NCBI AMRFinderPlus / CARD)",
         "prepare": "python scripts/download_data.py",
+    },
+    "hyenadna_promoter": {
+        "folder": "hyenadna_promoter",
+        "repo": "ArunBt64/hyenadna-tiny-nontata-promoters",
+        "revision": "main",
+        "license": "Apache-2.0",
+        "files": [
+            f"saved_models/hyenadna_promoter/{n}"
+            for n in (
+                "model.safetensors",
+                "config.json",
+                "configuration_hyena.py",
+                "modeling_hyena.py",
+                "tokenization_hyena.py",
+                "tokenizer_config.json",
+                "special_tokens_map.json",
+            )
+        ],
+        "provenance": "Open-source pretrained HyenaDNA fine-tuned on Genomic Benchmarks human non-TATA promoters",
+        "prepare": "Bundled in repository (<2 MB)",
+    },
+    "hyenadna_enhancer": {
+        "folder": "hyenadna_enhancer",
+        "repo": "Rocketknight1/hyenadna-tiny-1k-seqlen-hf-finetuned-human-enhancers",
+        "revision": "main",
+        "license": "Apache-2.0",
+        "files": [
+            f"saved_models/hyenadna_enhancer/{n}"
+            for n in (
+                "model.safetensors",
+                "config.json",
+                "configuration_hyena.py",
+                "modeling_hyena.py",
+                "tokenization_hyena.py",
+                "tokenizer_config.json",
+                "special_tokens_map.json",
+            )
+        ],
+        "provenance": "Open-source pretrained HyenaDNA fine-tuned on Genomic Benchmarks human Cohn enhancers",
+        "prepare": "Bundled in repository (<1 MB)",
     },
     "dnabert2": {
         "folder": "dnabert2",

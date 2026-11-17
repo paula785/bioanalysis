@@ -39,12 +39,102 @@
       "files": [
         {
           "path": "data/processed/amr_reference_core.json",
-          "sha256": "fed889901dd31cb70c1ad73daa3ab69777e23ecd451726e16bcd28669e44715e",
-          "bytes": 5381
+          "sha256": "f6cff134022eacc644390f38c1114d6a5932b626543a785aa68f79ec1ccd6f9e",
+          "bytes": 10017
         }
       ],
-      "provenance": "Five illustrative source-defined reference records; provenance not independently audited",
+      "provenance": "Ten source-defined public-domain AMR reference genes (NCBI AMRFinderPlus / CARD)",
       "prepare": "python scripts/download_data.py"
+    },
+    "hyenadna_promoter": {
+      "folder": "hyenadna_promoter",
+      "repo": "ArunBt64/hyenadna-tiny-nontata-promoters",
+      "revision": "main",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "saved_models/hyenadna_promoter/model.safetensors",
+          "sha256": "3a1f357df31d44ea23a8a1bf2623c1514ddbe212f4ed7ef78dde82ccad8c7c58",
+          "bytes": 1802024
+        },
+        {
+          "path": "saved_models/hyenadna_promoter/config.json",
+          "sha256": "c9a2c351c26451bcc2ef583b5be76a98d651171d5d44d7fafbde1d2b98e5926a",
+          "bytes": 1002
+        },
+        {
+          "path": "saved_models/hyenadna_promoter/configuration_hyena.py",
+          "sha256": "29cb6cae67f5010e279d67349e688663043f0bd6791a09c36d96da8cac3668a6",
+          "bytes": 3093
+        },
+        {
+          "path": "saved_models/hyenadna_promoter/modeling_hyena.py",
+          "sha256": "d78029cacea2c9259f1293fdb50b60f90872089469185e27d5c769086c475607",
+          "bytes": 22584
+        },
+        {
+          "path": "saved_models/hyenadna_promoter/tokenization_hyena.py",
+          "sha256": "d424da2f794958b0360e033bbf5edc9ee4e3e3126e883093621348f07761e408",
+          "bytes": 4057
+        },
+        {
+          "path": "saved_models/hyenadna_promoter/tokenizer_config.json",
+          "sha256": "b1a98c1d2f4e1a5582feffeaccfe46e160f2f8e927009b49d4676dd79e7a9694",
+          "bytes": 1480
+        },
+        {
+          "path": "saved_models/hyenadna_promoter/special_tokens_map.json",
+          "sha256": "026831cec9f2ac5e501aa9d3a8b3a93c021aebe55813574c493e40b49ad28582",
+          "bytes": 971
+        }
+      ],
+      "provenance": "Open-source pretrained HyenaDNA fine-tuned on Genomic Benchmarks human non-TATA promoters",
+      "prepare": "Bundled in repository (<2 MB)"
+    },
+    "hyenadna_enhancer": {
+      "folder": "hyenadna_enhancer",
+      "repo": "Rocketknight1/hyenadna-tiny-1k-seqlen-hf-finetuned-human-enhancers",
+      "revision": "main",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "path": "saved_models/hyenadna_enhancer/model.safetensors",
+          "sha256": "475f53a93d234e73cde6e9acec515cb3c2387de7b086d4ba27cd1ef46241e72b",
+          "bytes": 904192
+        },
+        {
+          "path": "saved_models/hyenadna_enhancer/config.json",
+          "sha256": "7147bca0bb10ffc3f5d7fcf8fc385949ec19971efe138d3501966d9499a03ce2",
+          "bytes": 1041
+        },
+        {
+          "path": "saved_models/hyenadna_enhancer/configuration_hyena.py",
+          "sha256": "29cb6cae67f5010e279d67349e688663043f0bd6791a09c36d96da8cac3668a6",
+          "bytes": 3093
+        },
+        {
+          "path": "saved_models/hyenadna_enhancer/modeling_hyena.py",
+          "sha256": "d78029cacea2c9259f1293fdb50b60f90872089469185e27d5c769086c475607",
+          "bytes": 22584
+        },
+        {
+          "path": "saved_models/hyenadna_enhancer/tokenization_hyena.py",
+          "sha256": "d424da2f794958b0360e033bbf5edc9ee4e3e3126e883093621348f07761e408",
+          "bytes": 4057
+        },
+        {
+          "path": "saved_models/hyenadna_enhancer/tokenizer_config.json",
+          "sha256": "b1a98c1d2f4e1a5582feffeaccfe46e160f2f8e927009b49d4676dd79e7a9694",
+          "bytes": 1480
+        },
+        {
+          "path": "saved_models/hyenadna_enhancer/special_tokens_map.json",
+          "sha256": "026831cec9f2ac5e501aa9d3a8b3a93c021aebe55813574c493e40b49ad28582",
+          "bytes": 971
+        }
+      ],
+      "provenance": "Open-source pretrained HyenaDNA fine-tuned on Genomic Benchmarks human Cohn enhancers",
+      "prepare": "Bundled in repository (<1 MB)"
     },
     "dnabert2": {
       "folder": "dnabert2",

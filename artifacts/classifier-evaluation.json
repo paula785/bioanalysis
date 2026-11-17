@@ -1,0 +1,144 @@
+{
+  "app_version": "3.1.0",
+  "task": "classifier",
+  "dataset": {
+    "source": "GenomeLens curated human gene catalog and regulatory control benchmarks (src/knowledge_base.py)",
+    "version": "1.0.0-local-curated",
+    "license": "MIT",
+    "population": "human",
+    "label_definition": "Promoter, enhancer, splice_site, and other (coding/intergenic background) partitioned strictly by non-overlapping gene locus.",
+    "preprocessing": "300 bp locus windows extracted without reverse-complement or sequence duplication across splits."
+  },
+  "dataset_sha256": "a2d4d9eb3c7307268dcf9d657ab970b23ed5acb08af1e91aa29aa5903d12b4dc",
+  "split_counts": {
+    "train": 7,
+    "validation": 4,
+    "test": 9
+  },
+  "test_count": 9,
+  "coverage": 1.0,
+  "metrics": {
+    "accuracy": 0.7777777777777778,
+    "class_order": [
+      "promoter",
+      "enhancer",
+      "splice_site",
+      "other"
+    ],
+    "confusion_matrix": [
+      [
+        1,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        4
+      ]
+    ],
+    "per_class": {
+      "promoter": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1-score": 0.6666666666666666,
+        "support": 2.0
+      },
+      "enhancer": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 1.0
+      },
+      "splice_site": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1-score": 0.6666666666666666,
+        "support": 2.0
+      },
+      "other": {
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1-score": 0.8,
+        "support": 4.0
+      },
+      "accuracy": 0.7777777777777778,
+      "macro avg": {
+        "precision": 0.9166666666666666,
+        "recall": 0.75,
+        "f1-score": 0.7833333333333332,
+        "support": 9.0
+      },
+      "weighted avg": {
+        "precision": 0.8518518518518517,
+        "recall": 0.7777777777777778,
+        "f1-score": 0.762962962962963,
+        "support": 9.0
+      }
+    },
+    "training_majority_baseline_accuracy": 0.2222222222222222
+  },
+  "predictions": [
+    {
+      "id": "hbb_promoter",
+      "label": "promoter",
+      "prediction": "promoter"
+    },
+    {
+      "id": "hbb_splice_e1_i1",
+      "label": "splice_site",
+      "prediction": "splice_site"
+    },
+    {
+      "id": "hbb_intron2_other",
+      "label": "other",
+      "prediction": "other"
+    },
+    {
+      "id": "hbb_exon3_other",
+      "label": "other",
+      "prediction": "other"
+    },
+    {
+      "id": "brca1_promoter",
+      "label": "promoter",
+      "prediction": "other"
+    },
+    {
+      "id": "brca1_splice_i2_e3",
+      "label": "splice_site",
+      "prediction": "other"
+    },
+    {
+      "id": "brca1_exon5_other",
+      "label": "other",
+      "prediction": "other"
+    },
+    {
+      "id": "nfkb_enhancer",
+      "label": "enhancer",
+      "prediction": "enhancer"
+    },
+    {
+      "id": "desert_2q33_other",
+      "label": "other",
+      "prediction": "other"
+    }
+  ],
+  "unavailable": [],
+  "model_sha256": "516395ff93c48daa808f4ac79dd89ff0d0bcee9f7ea319302e455b8f6451eed8"
+}

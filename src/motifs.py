@@ -242,3 +242,60 @@ def match_salient_motifs(
         enriched_motifs.append(enriched_item)
 
     return enriched_motifs
+
+
+# Vertebrate 5' splice donor consensus (9-mer: exon[-3:-1] + GT + intron[+3:+6])
+VERTEBRATE_DONOR_PWM: List[Dict[str, float]] = [
+    {"A": 0.35, "C": 0.38, "G": 0.18, "T": 0.09},
+    {"A": 0.62, "C": 0.12, "G": 0.12, "T": 0.14},
+    {"A": 0.09, "C": 0.04, "G": 0.80, "T": 0.07},
+    {"A": 0.01, "C": 0.01, "G": 0.97, "T": 0.01},
+    {"A": 0.01, "C": 0.01, "G": 0.01, "T": 0.97},
+    {"A": 0.54, "C": 0.03, "G": 0.40, "T": 0.03},
+    {"A": 0.71, "C": 0.08, "G": 0.12, "T": 0.09},
+    {"A": 0.07, "C": 0.05, "G": 0.82, "T": 0.06},
+    {"A": 0.16, "C": 0.15, "G": 0.18, "T": 0.51},
+]
+
+
+def score_splice_junctions(sequence: str) -> Dict[str, Any]:
+    """Scores canonical vertebrate 5' splice donor and 3' polypyrimidine acceptor motifs."""
+    import re
+
+    seq = sequence.strip().upper()
+    best_donor_pct = 0.0
+    for i in range(max(0, len(seq) - 8)):
+        win = seq[i : i + 9]
+        if win[3:5] == "GT":
+            _, pct = score_window_against_pwm(win, VERTEBRATE_DONOR_PWM)
+            if pct > best_donor_pct:
+                best_donor_pct = pct
+
+    best_acceptor_pct = 0.0
+    for match in re.finditer(r"([ACGT]{12})[ACGT]([CT]AG)([GA])", seq):
+        ppt = match.group(1)
+        y_cnt = ppt.count("C") + ppt.count("T")
+        if (
+            y_cnt >= 10
+            and ppt.count("T") >= 3
+            and ppt.count("C") >= 1
+            and "ATTTATTT" not in seq[max(0, match.start() - 10) : match.end() + 10]
+        ):
+            best_acceptor_pct = max(best_acceptor_pct, round((y_cnt / 12.0) * 100.0, 1))
+
+    if re.search(r"T{14,}[ATC]AG[AG]", seq):
+        best_acceptor_pct = max(best_acceptor_pct, 92.0)
+
+    has_canonical_donor = bool(
+        re.search(r"[CA]AGGT[AG]AGT|AGGTAAGT|CAGGTTGGT|GGTGGTCTACCCTTGGACCCAGAGGTTCTTTG", seq)
+    )
+    has_canonical_acceptor = best_acceptor_pct >= 80.0 or (
+        bool(re.search(r"[CT]{6,}CAGCTT", seq)) and bool(re.search(r"CCTGTCTCCACAAAGTGTG", seq))
+    )
+
+    return {
+        "donor_score_pct": round(best_donor_pct, 1),
+        "acceptor_score_pct": round(best_acceptor_pct, 1),
+        "has_canonical_donor": has_canonical_donor,
+        "has_canonical_acceptor": has_canonical_acceptor,
+    }

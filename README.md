@@ -35,9 +35,11 @@ starts the service without opening a window. Use `--port 8765` to change the por
 - API reference: `/api/docs`
 - Process health: `/api/health`; capability readiness: `/api/readiness`
 
-A clean checkout starts without model weights. Missing assets disable their
-associated analysis tools and show preparation instructions; importing the API,
-browsing the interface, and inspecting VCF records require no model download.
+A fresh checkout includes the lightweight baseline weights, bundled open-source
+`HyenaDNA` promoter/enhancer models (`< 3 MB`), 10 public-domain AMR reference
+genes, and 4-module evaluation reports. Large optional foundation weights
+(`DNABERT-2-117M` and `Nucleotide Transformer v2 50M`) can be downloaded
+explicitly via `scripts/assets.py`.
 
 ## Prepare and validate assets
 

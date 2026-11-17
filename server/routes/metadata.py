@@ -84,41 +84,47 @@ def model_card():
     for key, filename in (
         ("classifier", "artifacts/classifier-evaluation.json"),
         ("mutation", "artifacts/mutation-evaluation.json"),
+        ("generator", "artifacts/generator-evaluation.json"),
+        ("amr", "artifacts/amr-evaluation.json"),
     ):
         eval_path = ROOT / filename
         if eval_path.exists():
             try:
                 report = json.loads(eval_path.read_text(encoding="utf-8"))
-                held_out[key] = {
-                    "test_count": report.get("test_count"),
-                    "coverage": report.get("coverage"),
-                    "dataset_sha256": report.get("dataset_sha256"),
-                    "model_sha256": report.get("model_sha256"),
-                    "metrics": report.get("metrics"),
-                }
+                held_out[key] = (
+                    {
+                        "test_count": report.get("test_count"),
+                        "coverage": report.get("coverage"),
+                        "dataset_sha256": report.get("dataset_sha256"),
+                        "model_sha256": report.get("model_sha256"),
+                        "metrics": report.get("metrics"),
+                    }
+                    if "metrics" in report
+                    else report
+                )
             except (ValueError, OSError):
                 pass
     if held_out:
         metrics["held_out_evaluation"] = held_out
     warnings = [
-        "Baseline training metrics in metrics.json describe recorded synthetic-data runs.",
+        "Baseline CNN/Markov weights use synthetic training data; Module 1 integrates open-source pretrained HyenaDNA (promoter/enhancer) and JASPAR 2024 / vertebrate splice PWMs.",
         "Mutation training metrics evaluate the raw CNN; the served heuristic combines CNN, k-mer, and optional coding rules.",
     ]
     if held_out:
         warnings.append(
-            "Local locus-grouped human benchmark reports are attached under metrics.held_out_evaluation; see docs/evaluation.md for sample counts and limitations."
+            "Local 4-module held-out benchmark reports are attached under metrics.held_out_evaluation; see docs/evaluation.md for sample counts and limitations."
         )
     return {
         "platform_name": "GenomeLens",
         "version": VERSION,
         "license": "MIT source code; model assets have separate licenses",
         "datasets": {
-            "module1_promoters": "Synthetic motif-inserted examples; 1,280 train / 320 test in the recorded run",
-            "module2_variants": "Synthetic motif-disruption pairs; 640 train / 160 test. Not ClinVar training or evaluation",
+            "module1_promoters": "Ensemble: 1D-CNN (1,280 train / 320 test synthetic) + open-source pretrained HyenaDNA (Genomic Benchmarks human_nontata_promoters & human_enhancers_cohn) + JASPAR 2024 & vertebrate splice PWMs",
+            "module2_variants": "Synthetic motif-disruption pairs (640 train / 160 test) + optional Nucleotide Transformer v2 (EsmForMaskedLM) & DNABERT-2 zero-shot representation delta",
             "module3_generative": "500 synthetic promoter-grammar examples plus two local seed examples",
-            "module4_amr": "Five illustrative local reference records; provenance not independently audited",
+            "module4_amr": "Ten source-defined public-domain AMR reference genes (NCBI AMRFinderPlus / CARD)",
             "gene_catalog": "Illustrative sequence and feature catalog; not a verified reference genome",
-            "held_out_local_human_benchmark": "Locus-grouped human benchmark constructed from curated knowledge_base and resolver loci (scripts/build_human_benchmarks.py)",
+            "held_out_local_human_benchmark": "4-module benchmark constructed from curated knowledge_base, resolver, and AMR reference loci (scripts/build_human_benchmarks.py)",
         },
         "pretrained_foundation_models": {
             "dnabert2": {

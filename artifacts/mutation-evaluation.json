@@ -1,0 +1,88 @@
+{
+  "app_version": "3.1.0",
+  "task": "mutation",
+  "dataset": {
+    "source": "GenomeLens curated human clinical benchmarks and synonymous coding controls (src/knowledge_base.py, src/resolver.py)",
+    "version": "1.0.0-local-curated",
+    "license": "MIT",
+    "population": "human",
+    "label_definition": "Pathogenic disease-associated variants vs. benign synonymous coding controls, grouped strictly by gene locus.",
+    "preprocessing": "Coding frames checked against curated flanking sequences with no duplicate sequence across splits."
+  },
+  "dataset_sha256": "d4f50360e32a772cac28605b3f5050687c40d5df3c8e0c0b0c4c0933c2bfdb9e",
+  "split_counts": {
+    "train": 5,
+    "validation": 2,
+    "test": 6
+  },
+  "test_count": 6,
+  "coverage": 1.0,
+  "metrics": {
+    "comparison_score": {
+      "count": 6,
+      "auroc": 1.0,
+      "average_precision": 1.0,
+      "constant_score_average_precision": 0.5
+    },
+    "raw_model_score": {
+      "count": 6,
+      "auroc": 0.5555555555555556,
+      "average_precision": 0.7,
+      "constant_score_average_precision": 0.5
+    },
+    "by_scoring_method": {
+      "coding_comparison_v1": {
+        "count": 6,
+        "auroc": 1.0,
+        "average_precision": 1.0,
+        "constant_score_average_precision": 0.5
+      }
+    }
+  },
+  "predictions": [
+    {
+      "id": "hbb_rs334_e6v",
+      "label": "pathogenic",
+      "score": 0.507,
+      "raw_model_score": 0.5936864018440247,
+      "method": "coding_comparison_v1"
+    },
+    {
+      "id": "hbb_k9_synonymous",
+      "label": "benign",
+      "score": 0.172,
+      "raw_model_score": 0.5649330019950867,
+      "method": "coding_comparison_v1"
+    },
+    {
+      "id": "brca1_rs28897700_c61g",
+      "label": "pathogenic",
+      "score": 0.671,
+      "raw_model_score": 0.7944225668907166,
+      "method": "coding_comparison_v1"
+    },
+    {
+      "id": "brca1_syn_ctrl",
+      "label": "benign",
+      "score": 0.237,
+      "raw_model_score": 0.7813761234283447,
+      "method": "coding_comparison_v1"
+    },
+    {
+      "id": "braf_v600e",
+      "label": "pathogenic",
+      "score": 0.882,
+      "raw_model_score": 0.7642036080360413,
+      "method": "coding_comparison_v1"
+    },
+    {
+      "id": "braf_syn_ctrl",
+      "label": "benign",
+      "score": 0.232,
+      "raw_model_score": 0.7671927213668823,
+      "method": "coding_comparison_v1"
+    }
+  ],
+  "unavailable": [],
+  "model_sha256": "ee3f193b124ecd5340ba1def98cfb5f66d2c7637e49b12aaf87560a7dbf9d58b"
+}

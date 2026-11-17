@@ -1,0 +1,10 @@
+{
+  "task": "amr",
+  "reference_count": 10,
+  "full_gene_detection_rate": 1.0,
+  "reverse_strand_coordinate_accuracy": 1.0,
+  "fragment_separation_rate": 1.0,
+  "negative_control_count": 4,
+  "negative_control_false_positives": 0,
+  "database_sha256": "f6cff134022eacc644390f38c1114d6a5932b626543a785aa68f79ec1ccd6f9e"
+}

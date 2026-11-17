@@ -68,11 +68,60 @@ class FoundationDNATransformer:
 
     def score_variant_delta(self, ref_seq: str, mut_seq: str) -> float:
         """
-        Scores variant impact by measuring cosine distance in foundation embedding space.
+        Scores variant impact by combining global pooled cosine distance and
+        local mutated-token representation shift in foundation embedding space.
         """
-        emb_ref = self.get_embeddings(ref_seq)
-        emb_mut = self.get_embeddings(mut_seq)
-        cos_sim = float(
+        ref_clean = ref_seq.strip().upper()
+        mut_clean = mut_seq.strip().upper()
+        in_ref = self.tokenizer(ref_clean, return_tensors="pt").to(self.device)
+        in_mut = self.tokenizer(mut_clean, return_tensors="pt").to(self.device)
+        with torch.no_grad():
+            h_ref = self.model(**in_ref, output_hidden_states=True).hidden_states[-1][0]
+            h_mut = self.model(**in_mut, output_hidden_states=True).hidden_states[-1][0]
+
+        emb_ref = h_ref.mean(dim=0).cpu().numpy()
+        emb_mut = h_mut.mean(dim=0).cpu().numpy()
+        global_cos = float(
             np.dot(emb_ref, emb_mut) / (np.linalg.norm(emb_ref) * np.linalg.norm(emb_mut) + 1e-8)
         )
-        return round(float(1.0 - cos_sim), 5)
+        global_delta = max(0.0, 1.0 - global_cos)
+
+        ids_ref = in_ref["input_ids"][0]
+        ids_mut = in_mut["input_ids"][0]
+        min_len = min(len(ids_ref), len(ids_mut))
+        diffs = (ids_ref[:min_len] != ids_mut[:min_len]).nonzero(as_tuple=True)[0]
+        if len(diffs) > 0:
+            t_idx = int(diffs[0].item())
+            v_ref = h_ref[t_idx].cpu().numpy()
+            v_mut = h_mut[t_idx].cpu().numpy()
+            local_cos = float(
+                np.dot(v_ref, v_mut) / (np.linalg.norm(v_ref) * np.linalg.norm(v_mut) + 1e-8)
+            )
+            local_delta = max(0.0, 1.0 - local_cos)
+            return round(float(0.5 * global_delta + 0.5 * local_delta), 5)
+
+        return round(float(global_delta), 5)
+
+    def score_variant_llr(self, ref_seq: str, position_1based: int, alt_base: str) -> float:
+        """
+        Computes zero-shot Masked LM log-likelihood ratio (logP(ref) - logP(alt))
+        at the mutated k-mer token using EsmForMaskedLM.
+        """
+        ref_clean = ref_seq.strip().upper()
+        idx = position_1based - 1
+        mut_clean = ref_clean[:idx] + alt_base.strip().upper() + ref_clean[idx + 1 :]
+        ids_ref = self.tokenizer(ref_clean, return_tensors="pt")["input_ids"].to(self.device)
+        ids_mut = self.tokenizer(mut_clean, return_tensors="pt")["input_ids"].to(self.device)
+        min_len = min(ids_ref.size(1), ids_mut.size(1))
+        diffs = (ids_ref[0, :min_len] != ids_mut[0, :min_len]).nonzero(as_tuple=True)[0]
+        if len(diffs) == 0:
+            return 0.0
+        t_idx = int(diffs[0].item())
+        ref_tok = int(ids_ref[0, t_idx].item())
+        mut_tok = int(ids_mut[0, t_idx].item())
+        masked = ids_ref.clone()
+        masked[0, t_idx] = self.tokenizer.mask_token_id
+        with torch.no_grad():
+            logits = self.model(input_ids=masked).logits[0, t_idx]
+            log_probs = torch.log_softmax(logits, dim=-1)
+        return round(float(log_probs[ref_tok].item() - log_probs[mut_tok].item()), 4)

@@ -10,7 +10,9 @@ sys.path.insert(0, str(ROOT))
 from scripts.evaluate_models import evaluate
 from scripts.assets import sha256
 from server.registry import ASSETS, ModelRegistry
+from server.schemas import AmrRequest, GenerateRequest
 from server.services import AnalysisService
+from src.encoding import kmer_to_vector
 from src.knowledge_base import (
     APOE_FULL_GENE_SEQUENCE,
     BRCA1_FULL_GENE_SEQUENCE,
@@ -21,6 +23,7 @@ from src.knowledge_base import (
 )
 from src.resolver import BENCHMARK_CLINICAL_CONTROLS
 from src.translation import translate_codon
+from src.utils import calculate_gc_content, get_reverse_complement
 
 
 def _first_synonymous_wobble(
@@ -420,6 +423,106 @@ def build_variants_dataset() -> dict:
     }
 
 
+def evaluate_generator(service: AnalysisService) -> dict:
+    import numpy as np
+
+    presets = get_preset_examples()
+    ref_promoters = [
+        p["sequence"]
+        for p in presets.values()
+        if p["module"] == "classifier" and p["category"] == "Promoters"
+    ]
+    ref_gc = sum(calculate_gc_content(s) for s in ref_promoters) / len(ref_promoters)
+    ref_kmer = np.mean([kmer_to_vector(s, k=3) for s in ref_promoters], axis=0)
+
+    gen = service.generate(GenerateRequest(count=20, length=300, seed_kmer=None))
+    seqs = [r["sequence"] for r in gen["sequences"]]
+    valid_rate = sum(set(s) <= set("ACGT") and len(s) == 300 for s in seqs) / len(seqs)
+    unique_rate = len(set(seqs)) / len(seqs)
+    gen_kmer = np.mean([kmer_to_vector(s, k=3) for s in seqs], axis=0)
+    kmer_cosine = float(
+        np.dot(ref_kmer, gen_kmer) / (np.linalg.norm(ref_kmer) * np.linalg.norm(gen_kmer) + 1e-8)
+    )
+    mean_promoter_score = sum(r["promoter_fidelity_pct"] or 0.0 for r in gen["sequences"]) / len(
+        seqs
+    )
+
+    return {
+        "task": "generator",
+        "sample_count": len(seqs),
+        "target_length": 300,
+        "valid_dna_and_length_rate": round(valid_rate, 4),
+        "uniqueness_rate": round(unique_rate, 4),
+        "mean_gc_pct": gen["mean_gc_content"],
+        "reference_human_promoter_mean_gc_pct": round(ref_gc, 2),
+        "kmer_3_cosine_similarity_to_human_promoters": round(kmer_cosine, 4),
+        "mean_classifier_promoter_score_pct": round(mean_promoter_score, 2),
+        "model_sha256": sha256(ROOT / ASSETS["generator"]),
+    }
+
+
+def evaluate_amr(service: AnalysisService) -> dict:
+    amr_refs = service.registry.get("amr").references
+    full_hits = 0
+    rev_coord_ok = 0
+    fragment_ok = 0
+
+    for ref in amr_refs:
+        seq = ref["sequence"]
+        res = service.amr(AmrRequest(sequence=seq, min_identity=80.0, check_reverse_strand=False))
+        if any(
+            h["gene_id"] == ref["id"] and h["reference_coverage_pct"] >= 80.0 for h in res["hits"]
+        ):
+            full_hits += 1
+
+        pad_left = "ATGCG"
+        rev_query = pad_left + get_reverse_complement(seq) + "TTTAAA"
+        rev_res = service.amr(
+            AmrRequest(sequence=rev_query, min_identity=80.0, check_reverse_strand=True)
+        )
+        if any(
+            h["gene_id"] == ref["id"]
+            and h["strand"] == "-"
+            and h["match_start"] == len(pad_left) + 1
+            and h["match_end"] == len(pad_left) + len(seq)
+            for h in rev_res["hits"]
+        ):
+            rev_coord_ok += 1
+
+        frag_res = service.amr(
+            AmrRequest(sequence=seq[20:140], min_identity=80.0, check_reverse_strand=False)
+        )
+        if any(
+            f["gene_id"] == ref["id"] and f["match_type"] == "fragment"
+            for f in frag_res["fragments"]
+        ):
+            fragment_ok += 1
+
+    negatives = [
+        HBB_FULL_GENE_SEQUENCE,
+        TP53_FULL_GENE_SEQUENCE,
+        BRCA1_FULL_GENE_SEQUENCE,
+        "ACGT" * 200,
+    ]
+    false_positives = sum(
+        service.amr(AmrRequest(sequence=neg, min_identity=70.0, check_reverse_strand=True))[
+            "total_hits"
+        ]
+        for neg in negatives
+    )
+
+    return {
+        "task": "amr",
+        "reference_count": len(amr_refs),
+        "full_gene_detection_rate": round(full_hits / len(amr_refs), 4),
+        "reverse_strand_coordinate_accuracy": round(rev_coord_ok / len(amr_refs), 4),
+        "fragment_separation_rate": round(fragment_ok / len(amr_refs), 4),
+        "negative_control_count": len(negatives),
+        "negative_control_false_positives": false_positives,
+        "database_sha256": sha256(ROOT / ASSETS["amr"]),
+    }
+
+
 def main() -> None:
     raw_dir = ROOT / "data" / "raw"
     artifacts_dir = ROOT / "artifacts"
@@ -447,6 +550,16 @@ def main() -> None:
         json.dumps(var_report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
 
+    gen_report = evaluate_generator(service)
+    (artifacts_dir / "generator-evaluation.json").write_text(
+        json.dumps(gen_report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+
+    amr_report = evaluate_amr(service)
+    (artifacts_dir / "amr-evaluation.json").write_text(
+        json.dumps(amr_report, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+
     print(
         f"Classifier held-out: test={cls_report['test_count']}, "
         f"accuracy={cls_report['metrics']['accuracy']:.4f}, "
@@ -456,6 +569,16 @@ def main() -> None:
         f"Mutation held-out: test={var_report['test_count']}, "
         f"served_auroc={var_report['metrics']['comparison_score']['auroc']:.4f}, "
         f"raw_auroc={var_report['metrics']['raw_model_score']['auroc']:.4f}"
+    )
+    print(
+        f"Generator eval: n={gen_report['sample_count']}, valid={gen_report['valid_dna_and_length_rate']:.1%}, "
+        f"3mer_cos={gen_report['kmer_3_cosine_similarity_to_human_promoters']:.4f}, "
+        f"mean_gc={gen_report['mean_gc_pct']}%"
+    )
+    print(
+        f"AMR eval: refs={amr_report['reference_count']}, full={amr_report['full_gene_detection_rate']:.1%}, "
+        f"rev_coord={amr_report['reverse_strand_coordinate_accuracy']:.1%}, "
+        f"frag={amr_report['fragment_separation_rate']:.1%}, fp={amr_report['negative_control_false_positives']}"
     )
 
 

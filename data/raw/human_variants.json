@@ -1,0 +1,181 @@
+{
+  "provenance": {
+    "source": "GenomeLens curated human clinical benchmarks and synonymous coding controls (src/knowledge_base.py, src/resolver.py)",
+    "version": "1.0.0-local-curated",
+    "license": "MIT",
+    "population": "human",
+    "label_definition": "Pathogenic disease-associated variants vs. benign synonymous coding controls, grouped strictly by gene locus.",
+    "preprocessing": "Coding frames checked against curated flanking sequences with no duplicate sequence across splits."
+  },
+  "samples": [
+    {
+      "id": "tp53_r273h",
+      "group": "TP53",
+      "split": "train",
+      "label": "pathogenic",
+      "request": {
+        "reference_sequence": "ATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTT",
+        "position": 209,
+        "alternate_base": "A",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "tp53_r213x",
+      "group": "TP53",
+      "split": "train",
+      "label": "pathogenic",
+      "request": {
+        "reference_sequence": "ATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTTCGACATAGTGTGGTGGTGCCCTATGAGCCGCCTGAGGTTGGCTCTGACTGTACCACCATCCACTACAACTACATGTGTAAC",
+        "position": 103,
+        "alternate_base": "T",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "tp53_syn_ctrl",
+      "group": "TP53",
+      "split": "train",
+      "label": "benign",
+      "request": {
+        "reference_sequence": "ATGTTTTGCCAACTGGCCAAGACCTGCCCTGTGCAGCTGTGGGTTGATTCCACACCCCCGCCCGGCACCCGCGTCCGCGCCATGGCCATCTACAAGCAGTCACAGCACATGACGGAGGTTGTGAGGCGCTGCCCCCACCATGAGCGCTGCTCAGATAGCGATGGTCTGGCCCCTCCTCAGCATCTTATCCGAGTGGAAGGAAATTTGCGTGTGGAGTATTTGGATGACAGAAACACTTTT",
+        "position": 6,
+        "alternate_base": "C",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "cftr_g542x",
+      "group": "CFTR",
+      "split": "train",
+      "label": "pathogenic",
+      "request": {
+        "reference_sequence": "AAGTGTTTTCCTCTTCACCTCAGGCTTTCCAACTATCAGAAAACATCTTTGGTGTTTCCTATGATGAATATAGATACAGAAGCGTCATCAAAGCATGCCAACTAGAAGAGGACATCTCCAAGTTTGCAGAGAAAGACAATATAGTTCTTGGAGAAGGTGGAATCACACTGAGTGGAGGTCAACGAGCAAGAATTTCTTTAGCAAGAGCAGTATACAAAGATGCTGATTTGTATTTATTAG",
+        "position": 63,
+        "alternate_base": "T",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "cftr_syn_ctrl",
+      "group": "CFTR",
+      "split": "train",
+      "label": "benign",
+      "request": {
+        "reference_sequence": "AAGTGTTTTCCTCTTCACCTCAGGCTTTCCAACTATCAGAAAACATCTTTGGTGTTTCCTATGATGAATATAGATACAGAAGCGTCATCAAAGCATGCCAACTAGAAGAGGACATCTCCAAGTTTGCAGAGAAAGACAATATAGTTCTTGGAGAAGGTGGAATCACACTGAGTGGAGGTCAACGAGCAAGAATTTCTTTAGCAAGAGCAGTATACAAAGATGCTGATTTGTATTTATTAG",
+        "position": 3,
+        "alternate_base": "A",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "apoe_c130r",
+      "group": "APOE",
+      "split": "validation",
+      "label": "pathogenic",
+      "request": {
+        "reference_sequence": "CGGGACCGCCCTCCACCCCACGCGTCGCCTCCCGGCCTCCACCCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCT",
+        "position": 78,
+        "alternate_base": "C",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "apoe_syn_ctrl",
+      "group": "APOE",
+      "split": "validation",
+      "label": "benign",
+      "request": {
+        "reference_sequence": "CGGGACCGCCCTCCACCCCACGCGTCGCCTCCCGGCCTCCACCCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCTCCCGGCCTCCACCCCACCCGTCGCCT",
+        "position": 3,
+        "alternate_base": "A",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "hbb_rs334_e6v",
+      "group": "HBB",
+      "split": "test",
+      "label": "pathogenic",
+      "request": {
+        "reference_sequence": "ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGTTGGTATCAAGGTTACAAGACAGGTTTAAGGAGACCAATAGAAACTGGGCATGTGGAGACAGAGAAGACTCTTGGGTTTCTGATAGGCACTGACTCTCTCTGCCTATTGGTCTATTTTCCCACCCTTAGGCTGCTGGTGGTCTACCC",
+        "position": 20,
+        "alternate_base": "T",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "hbb_k9_synonymous",
+      "group": "HBB",
+      "split": "test",
+      "label": "benign",
+      "request": {
+        "reference_sequence": "ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGTTGGTATCAAGGTTACAAGACAGGTTTAAGGAGACCAATAGAAACTGGGCATGTGGAGACAGAGAAGACTCTTGGGTTTCTGATAGGCACTGACTCTCTCTGCCTATTGGTCTATTTTCCCACCCTTAGGCTGCTGGTGGTCTACCC",
+        "position": 27,
+        "alternate_base": "A",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "brca1_rs28897700_c61g",
+      "group": "BRCA1",
+      "split": "test",
+      "label": "pathogenic",
+      "request": {
+        "reference_sequence": "ATGGATTTATCTGCTCTTCGCGTTGAAGAAGTACAAAATGTCATTAATGCTATGCAGAAAATCTTAGAGTGTCCCATCTGTCTGGAGTTGATCAAGGAACCTGTCTCCACAAAGTGTGACCACATATTTTGCAAATTTTGCATGCTGAAACTTCTCAACCAGAAGAAAGGGCCTTCACAGTGTCCTTTATGTAAGAATGATATAACCAAAAGGAGCCTACAAGAAAGTACGAGATTT",
+        "position": 181,
+        "alternate_base": "G",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "brca1_syn_ctrl",
+      "group": "BRCA1",
+      "split": "test",
+      "label": "benign",
+      "request": {
+        "reference_sequence": "ATGGATTTATCTGCTCTTCGCGTTGAAGAAGTACAAAATGTCATTAATGCTATGCAGAAAATCTTAGAGTGTCCCATCTGTCTGGAGTTGATCAAGGAACCTGTCTCCACAAAGTGTGACCACATATTTTGCAAATTTTGCATGCTGAAACTTCTCAACCAGAAGAAAGGGCCTTCACAGTGTCCTTTATGTAAGAATGATATAACCAAAAGGAGCCTACAAGAAAGTACGAGATTT",
+        "position": 6,
+        "alternate_base": "C",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "braf_v600e",
+      "group": "BRAF",
+      "split": "test",
+      "label": "pathogenic",
+      "request": {
+        "reference_sequence": "CTACAGAGAAATCTCGATCCCTCAGCAGGTTACAAAACAACGATTTTGGTCATCACTAATTACTCCAAAACCAACTTGGAAAGTGATTGATATTTCTTGTTACCTGTAACTCACTGTGGGTACAGCAGCAGCCTGGACAAAAACACACACTTTTTCCTTTAGGGTATTTCTATGATTACTTGGCTACTGGTGGTGACACTTTTGGTTTCTGTATTTGTGGAATTGAGCGGTTAGTGAGCT",
+        "position": 98,
+        "alternate_base": "A",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    },
+    {
+      "id": "braf_syn_ctrl",
+      "group": "BRAF",
+      "split": "test",
+      "label": "benign",
+      "request": {
+        "reference_sequence": "CTACAGAGAAATCTCGATCCCTCAGCAGGTTACAAAACAACGATTTTGGTCATCACTAATTACTCCAAAACCAACTTGGAAAGTGATTGATATTTCTTGTTACCTGTAACTCACTGTGGGTACAGCAGCAGCCTGGACAAAAACACACACTTTTTCCTTTAGGGTATTTCTATGATTACTTGGCTACTGGTGGTGACACTTTTGGTTTCTGTATTTGTGGAATTGAGCGGTTAGTGAGCT",
+        "position": 3,
+        "alternate_base": "C",
+        "sequence_context": "coding",
+        "cds_start": 1
+      }
+    }
+  ]
+}

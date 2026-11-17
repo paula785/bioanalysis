@@ -18,14 +18,23 @@ venv/
 .coverage
 htmlcov/
 
-# Data & Large Weights (never commit raw data or weights >50MB)
+# Data & Large Weights (track lightweight <5MB baseline/HyenaDNA assets & benchmark reports)
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/human_classifier.json
+!data/raw/human_variants.json
 data/processed/*
 !data/processed/.gitkeep
-saved_models/*.pt
-saved_models/*.bin
+!data/processed/amr_reference_core.json
+!data/processed/amr_reference_core.fasta
+!data/processed/hbb_full_gene.txt
 !saved_models/.gitkeep
+!saved_models/classifier_baseline.pt
+!saved_models/mutation_siamese.pt
+!saved_models/hyenadna_promoter/
+!saved_models/hyenadna_promoter/**
+!saved_models/hyenadna_enhancer/
+!saved_models/hyenadna_enhancer/**
 
 # IDE & OS
 .vscode/
@@ -40,9 +49,14 @@ frontend/*.tsbuildinfo
 frontend/playwright-report/
 frontend/test-results/
 frontend/src/api/schema.check.d.ts
-artifacts/
+artifacts/*
+!artifacts/classifier-evaluation.json
+!artifacts/mutation-evaluation.json
+!artifacts/generator-evaluation.json
+!artifacts/amr-evaluation.json
 
-# Foundation model weights are distributed separately
-saved_models/**/*.safetensors
+# Large foundation model weights (>200MB) are distributed separately
+saved_models/dnabert2/*.safetensors
+saved_models/nucleotide_transformer/*.safetensors
 saved_models/**/*.bin
 saved_models/**/.cache/

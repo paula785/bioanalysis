@@ -194,13 +194,25 @@ export function SequenceInput({
   const [records, setRecords] = useState<{ name: string; sequence: string }[]>([]);
   const [recordIndex, setRecordIndex] = useState(0);
   const [replaceOpen, setReplaceOpen] = useState(false);
-  const sequence = vcf ? '' : normalize(value);
+  const [showFullEditor, setShowFullEditor] = useState(false);
+  const sequence = useMemo(() => (vcf ? '' : normalize(value)), [vcf, value]);
   const bad = useMemo(() => (vcf ? [] : invalidPositions(value)), [vcf, value]);
   const composition = useMemo(
     () => (!vcf && sequence.length > 0 ? sequenceComposition(sequence) : null),
     [vcf, sequence],
   );
   const gc = composition ? composition.gcPct : 0;
+  const VIRTUAL_THRESHOLD = 100_000;
+  const VIRTUAL_PREVIEW_LEN = 10_000;
+  const isLargeSequence = !vcf && sequence.length > VIRTUAL_THRESHOLD;
+  const isVirtualized = isLargeSequence && !showFullEditor;
+  const virtualStart = Math.max(
+    1,
+    Math.min(Math.max(1, sequence.length - VIRTUAL_PREVIEW_LEN + 1), windowStart || 1),
+  );
+  const displayedText = isVirtualized
+    ? sequence.slice(virtualStart - 1, virtualStart - 1 + VIRTUAL_PREVIEW_LEN)
+    : value;
   const maxWindowStart = Math.max(1, sequence.length - max + 1);
   const activeWindow =
     !vcf && onWindowChange && sequence.length > max
@@ -265,14 +277,17 @@ export function SequenceInput({
       <textarea
         id={id}
         spellCheck={false}
-        value={value}
+        value={displayedText}
+        readOnly={isVirtualized}
         rows={vcf ? 13 : 9}
         aria-describedby={`${id}-help`}
         aria-invalid={Boolean(inputError || (!vcf && bad.length > 0)) || undefined}
         placeholder={
           vcf ? 'Paste eight-column VCF records…' : 'Paste DNA here, or choose an example above…'
         }
-        onChange={(e) => paste(e.target.value)}
+        onChange={(e) => {
+          if (!isVirtualized) paste(e.target.value);
+        }}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -331,9 +346,25 @@ export function SequenceInput({
                 Review invalid bases
               </button>
             )}
+            {isLargeSequence && (
+              <button
+                type="button"
+                className="button quiet small"
+                onClick={() => setShowFullEditor((prev) => !prev)}
+              >
+                {showFullEditor ? 'Use virtualized preview' : 'Edit full sequence text'}
+              </button>
+            )}
           </>
         )}
       </div>
+      {isVirtualized && (
+        <Notice>
+          Showing a 10,000 bp virtualized preview (bases {virtualStart.toLocaleString()}–
+          {(virtualStart + displayedText.length - 1).toLocaleString()} of{' '}
+          {sequence.length.toLocaleString()} bp) so large genomes stay responsive.
+        </Notice>
+      )}
       {composition && (
         <div className={styles.compositionPanel} aria-label="Sequence composition summary">
           <div

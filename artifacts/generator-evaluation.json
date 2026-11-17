@@ -1,0 +1,12 @@
+{
+  "task": "generator",
+  "sample_count": 20,
+  "target_length": 300,
+  "valid_dna_and_length_rate": 1.0,
+  "uniqueness_rate": 1.0,
+  "mean_gc_pct": 58.55,
+  "reference_human_promoter_mean_gc_pct": 70.47,
+  "kmer_3_cosine_similarity_to_human_promoters": 0.6503,
+  "mean_classifier_promoter_score_pct": 91.62,
+  "model_sha256": "249a1d0ac01b2d9d87c509b77b8a0b042a945a64cf1263925ee1dc97448afa10"
+}

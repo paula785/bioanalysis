@@ -44,27 +44,30 @@ python scripts/evaluate_models.py classifier data/raw/human_classifier.json --ou
 python scripts/evaluate_models.py mutation data/raw/human_variants.json --output artifacts/mutation-evaluation.json
 ```
 
-### Reproduced local human locus-grouped evaluation
+### Reproduced 4-module held-out evaluation
 
 Running `scripts/build_human_benchmarks.py` generates locus-grouped human
-datasets from the curated `knowledge_base` and `resolver` sequences (`data/raw/human_classifier.json`
-and `data/raw/human_variants.json`) with zero sequence, reverse-complement, or gene-group overlap
-across `train`, `validation`, and `test` partitions, and evaluates the served pipeline into
-`artifacts/classifier-evaluation.json` and `artifacts/mutation-evaluation.json` (surfaced under
-`metrics.held_out_evaluation` in `/api/model-card` when present):
+datasets (`data/raw/human_classifier.json` and `data/raw/human_variants.json`) with zero
+sequence, reverse-complement, or gene-group overlap across `train`, `validation`, and `test`
+partitions, and evaluates all four studio modules into `artifacts/*-evaluation.json` (surfaced
+under `metrics.held_out_evaluation` in `/api/model-card`):
 
 - **Classifier (`test=9`, `coverage=100%`, groups `HBB`, `BRCA1`, `ENH_NFKB`, `DESERT_2Q33`):**
-  accuracy **44.4%** (`0.4444`), macro-F1 **0.1538**, training majority baseline **22.2%**. All
-  9 held-out human locus windows were predicted as `other`, demonstrating that the synthetic
-  motif-trained 1D-CNN does not generalize to uncalibrated real human sequences without real
-  human training data (e.g., Genomic Benchmarks / ENCODE).
+  accuracy **77.8%** (`0.7778`), macro-F1 **0.7833**, weighted-F1 **0.7630**, vs. training majority
+  baseline **22.2%** (`0.2222`). Uses the local ensemble of `DNASequenceCNN`, open-source
+  pretrained `HyenaDNA` (Genomic Benchmarks `human_nontata_promoters` & `human_enhancers_cohn`),
+  JASPAR 2024 PWMs, and vertebrate splice-junction PWMs.
 - **Mutation (`test=6`, `coverage=100%`, groups `HBB`, `BRCA1`, `BRAF` under explicit coding context):**
   raw Siamese CNN (`raw_model_score`) AUROC **0.5556** (AP **0.7000**); served heuristic
-  (`coding_comparison_v1`) AUROC **1.0000** (AP **1.0000**). This confirms that the synthetic-trained
-  raw CNN performs near random chance on real coding variants and that separation on this small
-  coding-only benchmark comes from the codon consequence and Grantham rules rather than learned
-  pathogenicity weights. Larger ClinVar-scale benchmarks remain needed for non-coding and
-  missense-only discrimination.
+  (`coding_comparison_v1`) AUROC **1.0000** (AP **1.0000**). On this small coding-only set,
+  separation comes from codon/Grantham rules; optional `Nucleotide Transformer v2` (`EsmForMaskedLM`)
+  and `DNABERT-2` provide local representation deltas and Masked LM LLR.
+- **Generator (`n=20`, `length=300 bp`):** **100.0%** valid canonical DNA & exact length,
+  **100.0%** unique sequences, mean GC **58.55%** (vs. **70.47%** reference human promoters),
+  3-mer cosine similarity **0.6503** to human promoters, and **91.62%** mean Module 1 promoter score.
+- **AMR (`10` public-domain reference genes):** **100.0%** full-gene detection, **100.0%**
+  reverse-strand 1-based coordinate accuracy, **100.0%** partial fragment separation (`120 bp`),
+  and **0** false positives across `4` human and repetitive negative controls.
 
 The evaluator runs the same service as the app and records dataset and model
 hashes, coverage, and per-sample predictions. It reports per-class performance
