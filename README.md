@@ -2,7 +2,8 @@
 
 GenomeLens combines a React/TypeScript interface with a local FastAPI service for
 DNA classification, variant comparison, synthetic generation, AMR similarity
-screening, VCF inspection, and illustrative gene landscapes.
+screening, VCF inspection, illustrative gene landscapes, and a floating
+RAG-powered AI Research Assistant.
 
 The baseline models use synthetic training examples. Outputs are exploratory
 model or comparison scores. [Evaluation and release verification](docs/evaluation.md)
@@ -34,6 +35,7 @@ starts the service without opening a window. Use `--port 8765` to change the por
 - Methods and learning: `/methods`, `/learn`
 - API reference: `/api/docs`
 - Process health: `/api/health`; capability readiness: `/api/readiness`
+- AI Research Assistant: `/api/chat/status`, `/api/chat`, `/api/chat/stream`
 
 A fresh checkout includes the lightweight baseline weights, bundled open-source
 `HyenaDNA` promoter/enhancer models (`< 3 MB`), 10 public-domain AMR reference
@@ -110,13 +112,42 @@ separately. Displayed hit coordinates are **1-based inclusive in the original
 input**, including reverse-strand matches. The five-record collection is
 illustrative and does not establish antimicrobial susceptibility.
 
+## AI Research Assistant & Genomics RAG
+
+GenomeLens includes a floating, collapsible **AI Assistant** drawer (bottom-right
+button across all studio routes) backed by a local genomics Retrieval-Augmented
+Generation (RAG) engine and any OpenAI-compatible chat completions provider:
+
+- **Local Genomics RAG (`51` passages):** `src/rag.py` indexes `DISEASE_KNOWLEDGE_BASE`
+  dossiers, full gene catalog loci and annotations (`HBB`, `TP53`, `BRCA1`, `CFTR`,
+  `APOE`), JASPAR 2024 transcription factor PWMs, AMR reference genes,
+  `docs/evaluation.md`, and `data/knowledge/genomics_reference.json` using
+  `scikit-learn` TF-IDF cosine similarity with biological symbol boosting.
+- **Chat UX & Privacy Controls:** Supports Server-Sent Events streaming
+  (`/api/chat/stream`), safe Markdown and DNA/code blocks with copy buttons,
+  context-aware starter prompt chips, expandable **Sources** citations,
+  **Stop / Clear / Export Markdown** controls, session-memory-only history, and an
+  explicit **Include active analysis** toggle showing what workspace summary is
+  shared.
+- **Provider Configuration:** Copy `.env.example` to `.env` (gitignored and loaded
+  exclusively on the FastAPI backend) and set:
+  ```ini
+  GENOMELENS_AI_API_KEY=your-api-key-here
+  GENOMELENS_AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+  GENOMELENS_AI_MODEL=gemini-3.5-flash-lite
+  GENOMELENS_AI_TIMEOUT_SECONDS=45
+  ```
+  Outputs are exploratory research explanations and are not clinical diagnoses.
+
 ## Architecture and development
 
-- `src/`: biological operations, model wrappers, and shared illustrative data.
+- `src/`: biological operations, model wrappers, local genomics RAG (`src/rag.py`),
+  and shared illustrative data (`data/knowledge/genomics_reference.json`).
 - `server/`: application composition/lifespan, capability registry, validated
-  services, HTTP routes, schemas, external clients, and error handling.
-- `frontend/`: feature components, CSS Modules, session context, generated API
-  types, and one typed client.
+  services, AI chat + RAG service (`server/chat.py`, `server/routes/chat.py`),
+  HTTP routes, schemas, external clients, and error handling.
+- `frontend/`: feature components (including `features/AiChat.tsx`), CSS Modules,
+  session context, generated API types, and one typed client.
 - `app/` and `web/`: historical Streamlit and static prototypes. Use `run.py` for
   the supported React/FastAPI studio. PROJECT_REVIEW.md and IMPLEMENTATION_REPORT.md
   describe earlier versions.
@@ -173,15 +204,19 @@ CI installs the browser version expected by the lockfile.
 
 ## Data, resource limits, and operations
 
-Sequence inputs and results remain in browser memory during navigation. Only
-appearance preferences are stored automatically. Explicit resolution may send a
-variant identifier to Ensembl; loading a structure contacts AlphaFold. No external
-service is called during startup. Request logs contain operation, elapsed time,
-status, and request ID without raw sequences, VCF data, or supplied identifiers.
+Sequence inputs, analysis results, and AI chat messages remain in browser session
+memory during navigation. Only appearance preferences are stored automatically.
+Explicit resolution may send a variant identifier to Ensembl; loading a structure
+contacts AlphaFold; sending an AI chat message queries the configured
+OpenAI-compatible provider with retrieved local RAG passages and opt-in workspace
+context. No external service is called during startup. Request logs contain
+operation, elapsed time, status, and request ID without raw sequences, VCF data,
+chat prompts, or supplied identifiers.
 
 Published limits: classification/mutation 5,000 bases; landscape 50,000 bases and
 1,000 windows; AMR 20,000 bases; VCF 1,000 records and 2 MiB; JSON request bodies
-2 MiB including encoding overhead. Two expensive analyses may run concurrently
+2 MiB including encoding overhead; AI chat 24 messages per request, 4,000 chars per
+message, and 6,000 chars workspace context. Two expensive analyses may run concurrently
 per local process, with serialized access where model state requires it. Busy,
 missing-asset, invalid-input, and external-service errors have stable codes and
 request IDs.
