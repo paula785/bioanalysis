@@ -43,6 +43,18 @@ export interface RunState {
   requestId?: string;
   completed?: string;
 }
+
+export interface ChatUiMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  citations?: Schema['ChatCitation'][];
+  model?: string;
+  usedContext?: boolean;
+  createdAt: string;
+  streaming?: boolean;
+  error?: string;
+}
 type State = ReturnType<typeof useStudioState>;
 const Context = createContext<State | null>(null);
 const initialDrafts = () =>
@@ -74,6 +86,12 @@ function useStudioState() {
     resultKey?: string;
     selected: number;
   }>({ symbol: 'HBB', window: 300, stride: 50, selected: 0 });
+  const [chatMessages, setChatMessages] = useState<ChatUiMessage[]>([]);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatIncludeContext, setChatIncludeContext] = useState(true);
+  const clearChat = useCallback(() => {
+    setChatMessages([]);
+  }, []);
   async function refresh() {
     try {
       const [ready, presets] = await Promise.all([api.readiness(), api.examples()]);
@@ -387,6 +405,13 @@ function useStudioState() {
     cancelResolution,
     explorer,
     setExplorer,
+    chatMessages,
+    setChatMessages,
+    chatOpen,
+    setChatOpen,
+    chatIncludeContext,
+    setChatIncludeContext,
+    clearChat,
   };
 }
 export function StudioProvider({ children }: { children: ReactNode }) {

@@ -50,7 +50,7 @@ def readiness(request: Request):
         "limits": LIMITS,
         "vcf_scoring": "No verified genomic/transcript mappings installed; import and inspection available",
         "coordinate_system": "1-based inclusive",
-        "external_services": "Only queried on explicit resolver or structure requests",
+        "external_services": "Only queried on explicit resolver, structure, or AI chat requests",
     }
 
 

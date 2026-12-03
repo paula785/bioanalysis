@@ -225,7 +225,19 @@ export function SequenceInput({
     try {
       const { text, name } = await readUploadedFile(file);
       if (vcf) {
+        if (vcfRecordCount(text) === 0) {
+          setFileError(
+            'Safe upload blocked: File does not contain valid 8-column VCF variant records.',
+          );
+          return;
+        }
         onChange(text);
+        return;
+      }
+      if (/\.vcf$/i.test(name)) {
+        setFileError(
+          'Safe upload blocked: VCF variant files can only be uploaded in the VCF batch module.',
+        );
         return;
       }
       const parsed = parseSequenceRecords(text, name);

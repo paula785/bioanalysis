@@ -312,6 +312,115 @@ export function parseSequenceRecords(
   return parseFasta(text);
 }
 
+const FORBIDDEN_MAGIC_SIGNATURES: readonly number[][] = [
+  [0x89, 0x50, 0x4e, 0x47], // PNG
+  [0xff, 0xd8, 0xff], // JPEG
+  [0x47, 0x49, 0x46, 0x38], // GIF
+  [0x25, 0x50, 0x44, 0x46], // PDF (%PDF)
+  [0x4d, 0x5a], // Windows PE/EXE (MZ)
+  [0x7f, 0x45, 0x4c, 0x46], // ELF
+  [0x37, 0x7a, 0xbc, 0xaf], // 7z
+  [0x52, 0x61, 0x72, 0x21], // RAR
+];
+
+function assertNoForbiddenBinaryMagic(bytes: Uint8Array): void {
+  for (const sig of FORBIDDEN_MAGIC_SIGNATURES) {
+    if (bytes.length >= sig.length && sig.every((b, idx) => bytes[idx] === b)) {
+      throw new Error('Safe upload blocked: Binary or non-genomic file format detected.');
+    }
+  }
+}
+
+export function validateGenomePayloadText(text: string): void {
+  const trimmed = text.trim();
+  if (!trimmed) {
+    throw new Error('Safe upload blocked: The uploaded file is empty.');
+  }
+
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if ((code >= 0 && code <= 8) || (code >= 14 && code <= 31)) {
+      throw new Error('Safe upload blocked: Binary or non-text content detected.');
+    }
+  }
+
+  // 1. FASTA format
+  if (trimmed.startsWith('>')) {
+    const lines = trimmed.split(/\r?\n/);
+    const seqLines = lines
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith('>'));
+    if (seqLines.length === 0 || seqLines.some((line) => /[<>{};=]/.test(line))) {
+      throw new Error(
+        'Safe upload blocked: File content is not a valid genome sequence (FASTA, FASTQ, GenBank, or VCF).',
+      );
+    }
+    return;
+  }
+
+  // 2. FASTQ format
+  if (trimmed.startsWith('@') && /\r?\n\+/.test(trimmed)) {
+    return;
+  }
+
+  // 3. GenBank format
+  if (/(?:^|\r?\n)\s*LOCUS\b/.test(text) && /(?:^|\r?\n)\s*ORIGIN\b/.test(text)) {
+    return;
+  }
+
+  // 4. VCF format
+  if (/^##fileformat=VCF/i.test(trimmed) || /^#CHROM\tPOS\t/m.test(text)) {
+    return;
+  }
+  const hasVcfRecordLine = text.split(/\r?\n/).some((rawLine) => {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) return false;
+    const cols = line.split('\t');
+    return (
+      cols.length >= 8 &&
+      /^\d+$/.test(cols[1]) &&
+      /^[ACGTN.,*<>A-Za-z0-9_-]+$/.test(cols[3]) &&
+      /^[ACGTN.,*<>A-Za-z0-9_-]+$/.test(cols[4])
+    );
+  });
+  if (hasVcfRecordLine) {
+    return;
+  }
+
+  // 5. Raw headerless DNA sequence
+  const compact = trimmed.replace(/\s+/g, '');
+  if (compact.length >= 4 && !/[^A-Za-z0-9]/.test(compact)) {
+    let canonicalCount = 0;
+    for (let i = 0; i < compact.length; i += 1) {
+      const ch = compact.charCodeAt(i);
+      // A/a, C/c, G/g, T/t, U/u, N/n
+      if (
+        ch === 65 ||
+        ch === 97 ||
+        ch === 67 ||
+        ch === 99 ||
+        ch === 71 ||
+        ch === 103 ||
+        ch === 84 ||
+        ch === 116 ||
+        ch === 85 ||
+        ch === 117 ||
+        ch === 78 ||
+        ch === 110
+      ) {
+        canonicalCount += 1;
+      }
+    }
+    if (canonicalCount / compact.length >= 0.7) {
+      return;
+    }
+  }
+
+  throw new Error(
+    'Safe upload blocked: File content is not a valid genome sequence (FASTA, FASTQ, GenBank, or VCF).',
+  );
+}
+
 async function readDecompressedText(
   stream: ReadableStream<Uint8Array>,
   maxBytes: number,
@@ -320,17 +429,32 @@ async function readDecompressedText(
   const decoder = new TextDecoder();
   let totalBytes = 0;
   let text = '';
+  const magicHead = new Uint8Array(16);
+  let magicLen = 0;
+  let checkedMagic = false;
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
       if (!value) continue;
+      if (!checkedMagic) {
+        const take = Math.min(value.byteLength, 16 - magicLen);
+        magicHead.set(value.subarray(0, take), magicLen);
+        magicLen += take;
+        if (magicLen >= 4) {
+          assertNoForbiddenBinaryMagic(magicHead.subarray(0, magicLen));
+          if (magicLen === 16) checkedMagic = true;
+        }
+      }
       totalBytes += value.byteLength;
       if (totalBytes > maxBytes) {
         await reader.cancel().catch(() => {});
         throw new Error('This file exceeds the maximum decompressed size limit.');
       }
       text += decoder.decode(value, { stream: true });
+    }
+    if (!checkedMagic && magicLen > 0) {
+      assertNoForbiddenBinaryMagic(magicHead.subarray(0, magicLen));
     }
     text += decoder.decode();
     return text;
@@ -400,7 +524,11 @@ function isMacMetadataEntry(name: string): boolean {
   return base.startsWith('._') || base === '.DS_Store';
 }
 
-const preferredZipExtRe = /\.(fa|fasta|fna|fastq|fq|gb|gbk|genbank|vcf|txt)$/i;
+const strictGenomeExtRe = /\.(fa|fasta|fna|ffn|faa|frn|fas|seq|fastq|fq|gb|gbk|genbank|vcf)$/i;
+const allowedGenomeInnerExtRe =
+  /\.(fa|fasta|fna|ffn|faa|frn|fas|seq|fastq|fq|gb|gbk|genbank|vcf|txt)$/i;
+const allowedGenomeUploadExtRe =
+  /\.(fa|fasta|fna|ffn|faa|frn|fas|seq|fastq|fq|gb|gbk|genbank|vcf|txt|zip|gz|bgz)$/i;
 
 interface ZipCandidate {
   entryName: string;
@@ -479,10 +607,17 @@ async function readZipEntry(file: File, maxBytes: number): Promise<{ text: strin
     offset = dataStart + compSize + descriptorLen;
   }
 
-  const chosen =
-    candidates.find((c) => preferredZipExtRe.test(c.entryName)) || candidates[0] || null;
-  if (!chosen) {
+  if (candidates.length === 0) {
     throw new Error('This ZIP archive does not contain any files.');
+  }
+  const chosen =
+    candidates.find((c) => strictGenomeExtRe.test(c.entryName)) ||
+    candidates.find((c) => allowedGenomeInnerExtRe.test(c.entryName)) ||
+    null;
+  if (!chosen) {
+    throw new Error(
+      'Safe upload blocked: This ZIP archive does not contain a supported genome sequence file (.fasta, .fa, .fna, .fastq, .fq, .gbk, .vcf).',
+    );
   }
 
   if ((chosen.flags & 0x01) !== 0) {
@@ -497,7 +632,10 @@ async function readZipEntry(file: File, maxBytes: number): Promise<{ text: strin
     if (payload.byteLength > maxBytes) {
       throw new Error('This file exceeds the maximum decompressed size limit.');
     }
-    return { text: decoder.decode(payload), name: chosen.entryName };
+    assertNoForbiddenBinaryMagic(payload);
+    const text = decoder.decode(payload);
+    validateGenomePayloadText(text);
+    return { text, name: chosen.entryName };
   }
 
   if (chosen.method === 8) {
@@ -509,6 +647,7 @@ async function readZipEntry(file: File, maxBytes: number): Promise<{ text: strin
     }
     const stream = new Blob([payload]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
     const text = await readDecompressedText(stream, maxBytes);
+    validateGenomePayloadText(text);
     return { text, name: chosen.entryName };
   }
 
@@ -520,13 +659,26 @@ export async function readUploadedFile(
   maxBytes = 50 * 1024 * 1024,
 ): Promise<{ text: string; name: string }> {
   const lowerName = file.name.toLowerCase();
+  if (!allowedGenomeUploadExtRe.test(lowerName)) {
+    throw new Error(
+      'Safe upload blocked: Unsupported file extension. Upload a genome sequence file (.fasta, .fa, .fna, .fastq, .fq, .gbk, .vcf) or a .zip/.gz archive.',
+    );
+  }
+
   if (lowerName.endsWith('.gz') || lowerName.endsWith('.bgz')) {
+    const innerName = file.name.replace(/\.(bgz|gz)$/i, '');
+    if (!allowedGenomeInnerExtRe.test(innerName.toLowerCase())) {
+      throw new Error(
+        'Safe upload blocked: Compressed archive must wrap a supported genome file (.fasta, .fastq, .gbk, .vcf).',
+      );
+    }
     if (typeof DecompressionStream === 'undefined') {
       throw new Error('Compressed files are not supported in this browser.');
     }
     const stream = file.stream().pipeThrough(new DecompressionStream('gzip'));
     const text = await readDecompressedText(stream, maxBytes);
-    return { text, name: file.name.replace(/\.(bgz|gz)$/i, '') };
+    validateGenomePayloadText(text);
+    return { text, name: innerName };
   }
 
   if (lowerName.endsWith('.zip')) {
@@ -536,7 +688,11 @@ export async function readUploadedFile(
   if (file.size > maxBytes) {
     throw new Error('This file exceeds the maximum allowed file size limit.');
   }
-  return { text: await file.text(), name: file.name };
+  const headerBytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  assertNoForbiddenBinaryMagic(headerBytes);
+  const text = await file.text();
+  validateGenomePayloadText(text);
+  return { text, name: file.name };
 }
 
 export interface SequenceComposition {

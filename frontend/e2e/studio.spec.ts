@@ -341,3 +341,80 @@ for (const width of [390, 768, 1440]) {
     });
   }
 }
+
+test('floating AI chat window streams RAG-cited answers and persists across navigation', async ({
+  page,
+}) => {
+  await page.route('**/api/chat/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        configured: true,
+        provider: 'generativelanguage.googleapis.com',
+        model: 'gemini-3.5-flash-lite',
+        rag_documents: 39,
+        message: 'Ready with gemini-3.5-flash-lite and 39 local genomics RAG passages.',
+      }),
+    }),
+  );
+
+  let seenContextModule = '';
+  await page.route('**/api/chat/stream', async (route) => {
+    const body = route.request().postDataJSON() as {
+      context?: { active_module?: string };
+      include_context?: boolean;
+    };
+    seenContextModule = body.context?.active_module || '';
+    const sse = [
+      `event: meta\ndata: ${JSON.stringify({
+        model: 'gemini-3.5-flash-lite',
+        used_context: Boolean(body.include_context),
+        citations: [
+          {
+            id: 'motif:MA0108.2',
+            title: 'JASPAR MA0108.2: TBP (TATAAAA)',
+            category: 'TF Motif',
+            source: 'JASPAR 2024 CORE (MA0108.2)',
+            snippet: 'Core promoter transcription initiation factor binding TATAAAA.',
+            score: 0.91,
+          },
+        ],
+      })}\n\n`,
+      `event: delta\ndata: ${JSON.stringify({ content: 'This sequence contains a **TATA-box** bound by TBP [1].' })}\n\n`,
+      `event: done\ndata: ${JSON.stringify({ finish_reason: 'stop' })}\n\n`,
+    ].join('');
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/event-stream',
+      body: sse,
+    });
+  });
+
+  await page.goto('/analyze/classifier');
+  await page.getByLabel('Start with an illustrative example').selectOption({ index: 1 });
+  await page.getByRole('button', { name: 'Run analysis', exact: true }).click();
+  await expect(page.getByText('Complete', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Open GenomeLens AI Assistant' }).click();
+  const chatDialog = page.getByRole('dialog', { name: 'GenomeLens AI Research Assistant' });
+  await expect(chatDialog).toBeVisible();
+  await expect(chatDialog).toContainText('Sequence classifier · promoter');
+
+  await chatDialog.getByRole('button', { name: /Explain why this sequence/i }).click();
+  await expect(chatDialog).toContainText('TATA-box');
+  expect(seenContextModule).toBe('Sequence classifier');
+
+  await chatDialog.getByText('Sources (1)', { exact: true }).click();
+  await expect(chatDialog).toContainText('JASPAR MA0108.2: TBP (TATAAAA)');
+  await accessible(page);
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await accessible(page);
+
+  await page.getByRole('link', { name: 'About', exact: true }).click();
+  await expect(chatDialog).toContainText('TATA-box');
+
+  await chatDialog.getByRole('button', { name: 'Clear chat' }).click();
+  await expect(chatDialog.getByText('Suggested prompts')).toBeVisible();
+});

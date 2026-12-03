@@ -1,0 +1,130 @@
+[
+  {
+    "id": "ref_core_promoters",
+    "title": "Eukaryotic Core Promoters & Initiation Motifs",
+    "category": "Molecular Biology",
+    "source": "GenomeLens Reference Corpus · Regulatory Genomics",
+    "keywords": ["promoter", "TATA", "TATAAA", "CCAAT", "GC-box", "SP1", "NF-Y", "TBP", "TSS", "CpG"],
+    "content": "Eukaryotic RNA polymerase II promoters integrate core and proximal cis-regulatory elements around the transcription start site (TSS). Focused promoters often contain a TATA-box (consensus TATAAA) ~25 to 35 bp upstream of the TSS bound by TATA-binding protein (TBP/TFIID), alongside an Initiator (Inr) motif spanning the TSS. Upstream proximal elements include the CCAAT-box (~-70 to -90 bp, bound by heterotrimeric NF-Y) and GC-boxes (GGGCGG, bound by SP1). Dispersed promoters, common in human housekeeping genes, frequently lack a TATA-box and instead sit within unmethylated CpG islands rich in SP1 binding sites."
+  },
+  {
+    "id": "ref_enhancers_tfs",
+    "title": "Enhancers, Transcription Factors & Position Weight Matrices",
+    "category": "Molecular Biology",
+    "source": "GenomeLens Reference Corpus · Regulatory Genomics",
+    "keywords": ["enhancer", "transcription factor", "PWM", "JASPAR", "log-odds", "information content", "AP-1", "NF-kB", "CTCF"],
+    "content": "Enhancers are orientation- and distance-independent cis-regulatory DNA regions that recruit sequence-specific transcription factors (TFs) and co-activators (such as Mediator and p300) to boost transcription via chromatin looping. In bioinformatics, TF binding preferences are modeled as Position Frequency Matrices (PFMs) and Position Weight Matrices (PWMs) such as those curated in JASPAR 2024. A PWM converts base frequencies at each motif position into log-odds scores relative to background nucleotide probabilities. Motif specificity is measured by Information Content (bits, up to 2.0 bits per perfectly conserved DNA position)."
+  },
+  {
+    "id": "ref_pre_mrna_splicing",
+    "title": "Pre-mRNA Splicing: Canonical GT-AG Junctions & Branch Points",
+    "category": "Molecular Biology",
+    "source": "GenomeLens Reference Corpus · RNA Processing",
+    "keywords": ["splice", "donor", "acceptor", "GT-AG", "intron", "exon", "polypyrimidine", "branch point", "U1", "U2"],
+    "content": "Human pre-mRNA introns are removed by the major spliceosome recognizing conserved sequence signals: the 5' splice donor site (consensus MAG|GTRAGT with an almost invariant GT dinucleotide at intron positions +1/+2), the 3' splice acceptor site (CAG|G or TAG|G preceded by a pyrimidine-rich polypyrimidine tract), and an upstream adenosine branch point (~18 to 40 nt upstream of the 3' junction). Variants disrupting the canonical +1/+2 GT donor or -1/-2 AG acceptor dinucleotides frequently cause exon skipping, intron retention, or cryptic splice-site activation, leading to frameshifts or loss of function."
+  },
+  {
+    "id": "ref_coding_frames_variants",
+    "title": "Genetic Code, Reading Frames & Coding Variant Consequences",
+    "category": "Variant Interpretation",
+    "source": "GenomeLens Reference Corpus · Clinical Genetics",
+    "keywords": ["codon", "reading frame", "CDS", "synonymous", "missense", "nonsense", "stop", "frameshift", "SNV"],
+    "content": "Protein-coding DNA is translated in triplet codons starting from an initiation codon (typically ATG encoding Methionine) up to a termination codon (TAA, TAG, or TGA). A single nucleotide variant (SNV) within a continuous coding sequence (CDS) can be synonymous (silent, preserving the amino acid), missense (substituting a different amino acid), nonsense (introducing a premature stop codon, often triggering nonsense-mediated mRNA decay), or stop-loss. Accurate amino acid translation requires knowing the exact 1-based CDS reading frame start; ambiguous codons containing N or incomplete trailing bases cannot be resolved to a single amino acid and are marked indeterminate."
+  },
+  {
+    "id": "ref_grantham_blosum62",
+    "title": "Grantham Distance & BLOSUM62 Amino Acid Substitution Matrices",
+    "category": "Variant Interpretation",
+    "source": "GenomeLens Reference Corpus · Protein Evolution",
+    "keywords": ["Grantham", "BLOSUM62", "physicochemical", "conservative", "radical", "substitution", "missense"],
+    "content": "When evaluating missense variants, Grantham distance quantifies the physicochemical difference between two amino acids based on composition, polarity, and molecular volume (ranging from 0 for identical residues up to 215 for Trp vs. Cys). Categories are commonly grouped as conservative (<=50), moderately conservative (51-100), moderately radical (101-150), and radical (>150). BLOSUM62 is an evolutionary log-odds substitution matrix derived from conserved protein blocks: positive scores indicate evolutionarily favored conservative replacements (e.g., Ile to Val), whereas negative scores indicate disruptive replacements (e.g., Glu to Val in HBB sickle cell p.Glu6Val)."
+  },
+  {
+    "id": "ref_clinvar_acmg_caveats",
+    "title": "Variant Interpretation: Exploratory Scores vs. ACMG/ClinVar Evidence",
+    "category": "Variant Interpretation",
+    "source": "GenomeLens Reference Corpus · Clinical Genomics",
+    "keywords": ["ClinVar", "ACMG", "pathogenic", "benign", "VUS", "gnomAD", "MAF", "rsID", "clinical"],
+    "content": "Clinical variant classification (ACMG/AMP guidelines: Pathogenic, Likely Pathogenic, VUS, Likely Benign, Benign) integrates population allele frequency (gnomAD MAF), segregation, functional assays, curated clinical databases (ClinVar), and computational predictions. Sequence-based neural network scores or k-mer perturbation heuristics are exploratory computational signals—not clinical diagnoses. Even well-known variants such as HBB c.20A>T (rs334, p.Glu6Val) or BRCA1 c.181T>G (p.Cys61Gly) require clinical molecular genetics confirmation before any medical decision."
+  },
+  {
+    "id": "ref_vcf_specification",
+    "title": "VCF 4.x Format & Reference Mapping Requirements",
+    "category": "Bioinformatics Formats",
+    "source": "GenomeLens Reference Corpus · Variant Call Format",
+    "keywords": ["VCF", "CHROM", "POS", "REF", "ALT", "INFO", "CLNSIG", "FORMAT", "transcript", "mapping"],
+    "content": "The Variant Call Format (VCF 4.x) stores genomic variants in tab-delimited columns: CHROM, POS (1-based genomic coordinate), ID (e.g., dbSNP rsID), REF, ALT, QUAL, FILTER, INFO (key-value annotations such as CLNSIG from ClinVar), and optional FORMAT plus sample genotype columns. Scoring a VCF record with a sequence model requires mapping CHROM:POS onto an exact reference genome assembly and transcript model (e.g., GRCh38 + RefSeq/Ensembl transcript) to reconstruct the flanking DNA and coding frame. Without a verified deployment-owned reference assembly and transcript map, rows are inspected structurally and marked unsupported for genomic scoring."
+  },
+  {
+    "id": "ref_amr_beta_lactamases",
+    "title": "Beta-Lactamases, ESBLs & Carbapenemases (blaTEM-1, blaCTX-M-15, blaKPC-2, blaNDM-1)",
+    "category": "Antimicrobial Resistance",
+    "source": "GenomeLens Reference Corpus · AMR Mechanisms",
+    "keywords": ["AMR", "beta-lactamase", "ESBL", "carbapenemase", "blaTEM-1", "blaCTX-M-15", "blaKPC-2", "blaNDM-1", "antibiotic"],
+    "content": "Bacterial beta-lactamases hydrolyze the four-membered beta-lactam ring of penicillins, cephalosporins, or carbapenems. Class A narrow-spectrum enzymes like blaTEM-1 confer resistance to penicillins (ampicillin), while extended-spectrum beta-lactamases (ESBLs) such as blaCTX-M-15 additionally hydrolyze third-generation cephalosporins (ceftriaxone, cefotaxime). Carbapenemases pose severe treatment challenges: blaKPC-2 (Ambler Class A serine carbapenemase) and blaNDM-1 (Ambler Class B zinc metallo-beta-lactamase) hydrolyze nearly all beta-lactams including meropenem and imipenem; Class B metallo-enzymes are not inhibited by serine beta-lactamase inhibitors like avibactam."
+  },
+  {
+    "id": "ref_amr_target_alteration",
+    "title": "AMR Target Alteration & Protection (mecA, vanA, mcr-1, tetM, ermB)",
+    "category": "Antimicrobial Resistance",
+    "source": "GenomeLens Reference Corpus · AMR Mechanisms",
+    "keywords": ["mecA", "MRSA", "PBP2a", "vanA", "VRE", "mcr-1", "colistin", "tetM", "ermB", "target alteration"],
+    "content": "Non-hydrolytic antimicrobial resistance frequently acts via target modification or protection. In MRSA, mecA on the SCCmec cassette encodes PBP2a, a low-affinity penicillin-binding protein allowing cell wall synthesis despite methicillin/oxacillin. In vancomycin-resistant Enterococcus (VRE), vanA alters peptidoglycan precursors from D-Ala-D-Ala to D-Ala-D-Lac, reducing vancomycin affinity ~1,000-fold. Plasmid-borne mcr-1 encodes a phosphoethanolamine transferase modifying lipid A to confer colistin resistance. tet(M) encodes a ribosomal protection protein dislodging tetracycline, while erm(B) methylates 23S rRNA to confer MLSB (macrolide-lincosamide-streptogramin B) resistance."
+  },
+  {
+    "id": "ref_amr_alignment_metrics",
+    "title": "Interpreting AMR Identity, Coverage, Fragments & Reverse-Strand Hits",
+    "category": "Antimicrobial Resistance",
+    "source": "GenomeLens Reference Corpus · AMR Screening",
+    "keywords": ["identity", "coverage", "fragment", "reverse strand", "complement", "1-based", "susceptibility"],
+    "content": "Sequence-based AMR screening compares a bacterial contig (both forward and reverse-complement strands) against curated reference resistance genes. In GenomeLens, percent identity equals exact nucleotide matches divided by total alignment columns including gaps. A match is classified as a full gene-level hit only when reference coverage reaches >=80%; shorter high-identity matches are reported separately as partial fragments. Coordinates are always 1-based inclusive in the original input contig, even for reverse-strand hits. Sequence similarity alone is exploratory and does not prove phenotypic antibiotic resistance or expression."
+  },
+  {
+    "id": "ref_sequence_stats_gc_kmers",
+    "title": "GC Content, K-mer Composition & Markov Sequence Generation",
+    "category": "Bioinformatics Methods",
+    "source": "GenomeLens Reference Corpus · Sequence Analysis",
+    "keywords": ["GC content", "k-mer", "3-mer", "Markov", "synthetic DNA", "CpG", "composition"],
+    "content": "GC content (% of G and C bases among canonical A/C/G/T bases) correlates with DNA thermal stability, gene density, and promoter CpG islands (human genome mean GC is ~40.9%, whereas CpG-island promoters often exceed 60% GC). K-mer frequency vectors (such as 3-mer or 6-mer spectra) capture local oligonucleotide grammar without requiring alignment. Variable-order Markov generators sample nucleotide transition probabilities learned from promoter corpora—optionally anchored by a seed k-mer such as TATAA—to synthesize sequences with realistic local motif statistics."
+  },
+  {
+    "id": "ref_genomelens_models_saliency",
+    "title": "GenomeLens Neural Models: 1D-CNN, HyenaDNA, DNABERT-2, NTv2 & Saliency",
+    "category": "GenomeLens Architecture",
+    "source": "GenomeLens Reference Corpus · Methods & Interpretability",
+    "keywords": ["CNN", "HyenaDNA", "DNABERT-2", "Nucleotide Transformer", "saliency", "Input*Grad", "foundation model", "Siamese"],
+    "content": "GenomeLens combines lightweight local models with optional foundation models: Module 1 classifies regulatory sequences (promoter, enhancer, splice_site, other) using a 1D-CNN trained on synthetic motif data ensembled with pretrained HyenaDNA weights (Genomic Benchmarks human_nontata_promoters and human_enhancers_cohn) plus JASPAR 2024 and vertebrate splice PWMs. Input*Gradient saliency attributes each base's contribution to the predicted class score. Module 2 pairs a Siamese CNN and k-mer perturbation metric with optional zero-shot Nucleotide Transformer v2 (EsmForMaskedLM) and DNABERT-2 embedding cosine deltas."
+  },
+  {
+    "id": "ref_windowing_chunking_limits",
+    "title": "GenomeLens Sequence Limits, Active Windowing & Coordinate Conventions",
+    "category": "GenomeLens Architecture",
+    "source": "GenomeLens Reference Corpus · Data Handling",
+    "keywords": ["window", "5000", "20000", "50000", "chunk", "FASTA", "FASTQ", "GenBank", "coordinates"],
+    "content": "GenomeLens supports any-size sequence uploads (.fasta, .fastq, .gb/.gbk, .vcf, .gz, .zip) while keeping records separate and preserving invalid bases unless explicitly replaced with N. To keep local inference responsive, classification uses a 5,000 bp active window, mutation comparison uses a frame-preserving centered window (up to 5,000 bp, or 1,000 bp with foundation models) while restoring full-sequence base and codon coordinates, Gene Explorer scans up to 50,000 bp in sliding windows, AMR scans overlapping 20,000 bp contig chunks, and VCF runs in 1,000-record batches. All coordinates are 1-based inclusive."
+  },
+  {
+    "id": "ref_dnabert2_nt_embeddings",
+    "title": "DNA Foundation Models: BPE Tokenization vs. 6-mer Tokenization",
+    "category": "GenomeLens Architecture",
+    "source": "GenomeLens Reference Corpus · Foundation Models",
+    "keywords": ["DNABERT-2", "Nucleotide Transformer", "BPE", "6-mer", "embedding", "cosine delta", "zero-shot"],
+    "content": "Modern genomic foundation models differ in how they tokenize DNA. DNABERT-2 (117M parameters, 768-dim embeddings) uses Byte Pair Encoding (BPE) to learn variable-length nucleotide subwords and Attention with Linear Biases (ALiBi), avoiding fixed k-mer vocabulary bottlenecks. Nucleotide Transformer v2 (50M parameters, 512-dim embeddings, EsmForMaskedLM) uses non-overlapping 6-mer tokenization with rotary positional embeddings. Comparing wild-type vs. mutant sequence embeddings via cosine distance (1 - cosine similarity) measures representation shift, though downstream task validation is required before clinical interpretation."
+  },
+  {
+    "id": "ref_protein_structure_alphafold",
+    "title": "3D Protein Structures, UniProt Accessions & AlphaFold pLDDT",
+    "category": "Structural Biology",
+    "source": "GenomeLens Reference Corpus · Structural Biology",
+    "keywords": ["AlphaFold", "UniProt", "PDB", "3D structure", "residue", "pLDDT", "protein", "folding"],
+    "content": "Gene Explorer links curated human disease loci (such as HBB P68871, TP53 P04637, BRCA1 P38398, CFTR P13569, APOE P02649) to UniProt accessions and AlphaFold Protein Structure Database predicted models (AF-<accession>-F1). AlphaFold structures provide per-residue confidence (pLDDT, 0-100), helping visualize whether a variant (e.g., HBB Glu6, TP53 Arg273 DNA-contacting residue, BRCA1 Cys61 zinc-coordinating RING residue, or CFTR Phe508 in NBD1) sits in a structured functional domain, active site, or flexible disordered loop."
+  },
+  {
+    "id": "ref_splice_site_pwms",
+    "title": "Vertebrate Splice Junction Motifs & Splicing Variants",
+    "category": "Molecular Biology",
+    "source": "GenomeLens Reference Corpus · RNA Processing",
+    "keywords": ["splice site", "splice_site", "donor", "acceptor", "GT", "AG", "PWM", "intron retention"],
+    "content": "In vertebrate genomes, the 5' donor splice junction extends across the last 3 exonic bases and first 6 intronic bases (consensus C/A-A-G | G-T-A/G-A-G-T), complementary to the 5' end of U1 snRNA. The 3' acceptor spans ~15 bases ending in N-C/T-A-G | G. GenomeLens's Module 1 classifier combines neural predictions with vertebrate splice-site PWMs so sequences containing canonical donor or acceptor junction motifs are surfaced with base-level saliency peaks around the exon-intron boundary."
+  }
+]

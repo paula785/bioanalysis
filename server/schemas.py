@@ -388,3 +388,50 @@ class GenomeArchitectureInfoResponse(BaseModel):
     mean_gc_content: float
     exome_percentage: float
     explanation: str
+
+
+# ==============================================================================
+# AI Research Assistant & RAG Schemas
+# ==============================================================================
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=4000)
+
+
+class ChatContext(BaseModel):
+    route: Optional[str] = Field(None, max_length=120)
+    active_module: Optional[str] = Field(None, max_length=40)
+    draft_summary: Optional[str] = Field(None, max_length=1500)
+    result_summary: Optional[str] = Field(None, max_length=2500)
+    explorer_summary: Optional[str] = Field(None, max_length=1500)
+    sequence_preview: Optional[str] = Field(None, max_length=400)
+
+
+class ChatRequest(BaseModel):
+    messages: List[ChatMessage] = Field(..., min_length=1, max_length=24)
+    include_context: bool = True
+    context: Optional[ChatContext] = None
+
+
+class ChatCitation(BaseModel):
+    id: str
+    title: str
+    category: str
+    source: str
+    snippet: str
+    score: float
+
+
+class ChatResponse(EvidenceResponse):
+    reply: str
+    model: str
+    citations: List[ChatCitation] = Field(default_factory=list)
+    used_context: bool = False
+
+
+class ChatStatusResponse(BaseModel):
+    configured: bool
+    provider: str
+    model: str
+    rag_documents: int
+    message: str

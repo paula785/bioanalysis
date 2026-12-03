@@ -60,3 +60,9 @@ saved_models/dnabert2/*.safetensors
 saved_models/nucleotide_transformer/*.safetensors
 saved_models/**/*.bin
 saved_models/**/.cache/
+
+# Local environment secrets
+.env
+.env.local
+.env.*.local
+!.env.example

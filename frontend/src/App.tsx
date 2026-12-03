@@ -17,6 +17,7 @@ import {
 import { Modal, Notice } from './components/ui';
 import { useStudio } from './state';
 import { Analyze } from './features/Analyze';
+import { AiChat } from './features/AiChat';
 import { Explorer } from './features/Explorer';
 import { About, Methods, Overview } from './features/Pages';
 import styles from './App.module.css';
@@ -190,6 +191,7 @@ export function App() {
           </span>
         </footer>
       </div>
+      <AiChat />
       <Modal
         open={mobileOpen}
         onOpenChange={setMobileOpen}

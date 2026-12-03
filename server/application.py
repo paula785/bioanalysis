@@ -15,7 +15,8 @@ from server.config import ROOT, VERSION, LIMITS, ORIGINS
 from server.errors import ApiError
 from server.registry import ModelRegistry
 from server.schemas import ErrorResponse
-from server.routes import analysis, metadata, external
+from server.routes import analysis, chat, metadata, external
+from src.rag import GenomicsKnowledgeBase
 
 log = logging.getLogger("genomelens")
 
@@ -41,6 +42,7 @@ def create_app(registry=None, initialize_models=True):
         },
     )
     app.state.registry = registry
+    app.state.rag = GenomicsKnowledgeBase()
     app.add_middleware(
         CORSMiddleware,
         allow_origins=ORIGINS,
@@ -140,6 +142,7 @@ def create_app(registry=None, initialize_models=True):
     app.include_router(analysis.router)
     app.include_router(metadata.router)
     app.include_router(external.router)
+    app.include_router(chat.router)
     build = ROOT / "frontend/dist"
     if (build / "assets").exists():
         app.mount("/assets", StaticFiles(directory=build / "assets"), name="assets")

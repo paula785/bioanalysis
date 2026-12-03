@@ -20,6 +20,7 @@ import {
   sequenceComposition,
   sliceForClassification,
   sliceForMutation,
+  validateGenomePayloadText,
   vcfInputError,
   vcfRecordCount,
   type Schema,
@@ -671,5 +672,130 @@ describe('large-input helpers, merging, and O(1) fingerprinting', () => {
     const middleEdited = base.sequence.slice(0, 10000) + 'T' + base.sequence.slice(10001);
     expect(draftFingerprint({ ...base, sequence: middleEdited })).not.toBe(fp1);
     expect(draftFingerprint({ ...base, windowStart: 120 })).not.toBe(fp1);
+  });
+});
+
+describe('safe genome upload validation', () => {
+  it('rejects unsupported outer file extensions', async () => {
+    for (const filename of ['photo.png', 'document.pdf', 'archive.rar', 'script.py']) {
+      const file = new File(['>seq\nACGTACGT\n'], filename, { type: 'application/octet-stream' });
+      await expect(readUploadedFile(file)).rejects.toThrow(/Safe upload blocked/i);
+    }
+  });
+
+  it('rejects binary files disguised with a .fasta extension or wrapped in .zip/.gz', async () => {
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
+    const exeBytes = new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00]);
+
+    await expect(readUploadedFile(new File([pngBytes], 'fake.fasta'))).rejects.toThrow(
+      /Binary or non-genomic/i,
+    );
+    await expect(readUploadedFile(new File([exeBytes], 'fake.txt'))).rejects.toThrow(
+      /Binary or non-genomic/i,
+    );
+
+    const gzFake = await compressBytes(pngBytes, 'gzip');
+    await expect(readUploadedFile(new File([gzFake], 'spoof.fasta.gz'))).rejects.toThrow(
+      /Binary or non-genomic/i,
+    );
+
+    const zipFake = buildTestZip([
+      { name: 'spoof.fasta', uncompressed: pngBytes, compressed: pngBytes, method: 0 },
+    ]);
+    await expect(readUploadedFile(new File([zipFake], 'spoof.zip'))).rejects.toThrow(
+      /Binary or non-genomic/i,
+    );
+  });
+
+  it('rejects .zip archives containing only non-genomic files', async () => {
+    const encoder = new TextEncoder();
+    const htmlBytes = encoder.encode('<html><body>hello</body></html>');
+    const exeBytes = encoder.encode('not an exe body');
+    const pdfBytes = encoder.encode('%PDF-1.7\n');
+
+    const badZip = buildTestZip([
+      { name: 'malware.exe', uncompressed: exeBytes, compressed: exeBytes, method: 0 },
+      { name: 'notes.pdf', uncompressed: pdfBytes, compressed: pdfBytes, method: 0 },
+      { name: 'index.html', uncompressed: htmlBytes, compressed: htmlBytes, method: 0 },
+    ]);
+    await expect(readUploadedFile(new File([badZip], 'non-genome.zip'))).rejects.toThrow(
+      /does not contain a supported genome sequence file/i,
+    );
+  });
+
+  it('rejects .txt, .fasta, or .zip entries containing arbitrary non-genomic text or code', async () => {
+    const encoder = new TextEncoder();
+    const payloads = [
+      '{"hello": "world", "count": 42}',
+      'console.log("hello world"); const x = 1;',
+      'This is an ordinary English paragraph describing software behavior without DNA bases.',
+    ];
+    for (const content of payloads) {
+      await expect(readUploadedFile(new File([content], 'random.txt'))).rejects.toThrow(
+        /not a valid genome sequence/i,
+      );
+      const bytes = encoder.encode(content);
+      const textZip = buildTestZip([
+        { name: 'random.txt', uncompressed: bytes, compressed: bytes, method: 0 },
+      ]);
+      await expect(readUploadedFile(new File([textZip], 'random.zip'))).rejects.toThrow(
+        /not a valid genome sequence/i,
+      );
+    }
+
+    await expect(
+      readUploadedFile(new File(['>bad\n<script>alert(1)</script>\n'], 'xss.fasta')),
+    ).rejects.toThrow(/not a valid genome sequence/i);
+    expect(() => validateGenomePayloadText('   \n  ')).toThrow(/empty/i);
+  });
+
+  it('rejects .gz/.bgz archives wrapping non-genomic filenames', async () => {
+    const gzExe = await compressBytes('>seq\nACGTACGT\n', 'gzip');
+    await expect(readUploadedFile(new File([gzExe], 'payload.exe.gz'))).rejects.toThrow(
+      /Compressed archive must wrap a supported genome file/i,
+    );
+    await expect(readUploadedFile(new File([gzExe], 'archive.bgz'))).rejects.toThrow(
+      /Compressed archive must wrap a supported genome file/i,
+    );
+  });
+
+  it('accepts valid .fasta, .fastq, .gbk, .vcf, .gz, and .zip genome archives', async () => {
+    const encoder = new TextEncoder();
+    const fasta = '>chr1\nACGTACGTACGT\n';
+    const fastq = '@r1\nACGTACGT\n+\nIIIIIIII\n';
+    const genbank = 'LOCUS       TEST 8 bp DNA\nORIGIN\n        1 atgcatgc\n//\n';
+    const vcf = '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n1\t10\trs1\tA\tG\t99\tPASS\t.\n';
+
+    await expect(readUploadedFile(new File([fasta], 'seq.fasta'))).resolves.toMatchObject({
+      name: 'seq.fasta',
+    });
+    await expect(readUploadedFile(new File([fastq], 'reads.fastq'))).resolves.toMatchObject({
+      name: 'reads.fastq',
+    });
+    await expect(readUploadedFile(new File([genbank], 'locus.gbk'))).resolves.toMatchObject({
+      name: 'locus.gbk',
+    });
+    await expect(readUploadedFile(new File([vcf], 'calls.vcf'))).resolves.toMatchObject({
+      name: 'calls.vcf',
+    });
+
+    const gzFasta = await compressBytes(fasta, 'gzip');
+    await expect(readUploadedFile(new File([gzFasta], 'genome.fasta.gz'))).resolves.toEqual({
+      text: fasta,
+      name: 'genome.fasta',
+    });
+
+    // Ensures strict genome extension wins over an accompanying README.txt in the same ZIP
+    const readmeBytes = encoder.encode('Ordinary readme prose about this genome dataset.');
+    const fastaBytes = encoder.encode(fasta);
+    const deflatedFasta = await compressBytes(fastaBytes, 'deflate-raw');
+    const mixedZip = buildTestZip([
+      { name: 'README.txt', uncompressed: readmeBytes, compressed: readmeBytes, method: 0 },
+      { name: 'genome.fasta', uncompressed: fastaBytes, compressed: deflatedFasta, method: 8 },
+    ]);
+    await expect(readUploadedFile(new File([mixedZip], 'bundle.zip'))).resolves.toEqual({
+      text: fasta,
+      name: 'genome.fasta',
+    });
   });
 });
