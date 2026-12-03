@@ -45,7 +45,9 @@ def extract_context_hints(context: Optional[ChatContext]) -> List[str]:
     return hints[:12]
 
 
-def build_rag_query(messages: List[ChatMessage], context: Optional[ChatContext]) -> Tuple[str, List[str]]:
+def build_rag_query(
+    messages: List[ChatMessage], context: Optional[ChatContext]
+) -> Tuple[str, List[str]]:
     """Build a focused retrieval query from the user's latest turn and workspace hints."""
     user_turns = [m.content.strip() for m in messages if m.role == "user" and m.content.strip()]
     latest = user_turns[-1] if user_turns else ""
@@ -198,7 +200,9 @@ def complete_chat(req: ChatRequest, rag_kb: GenomicsKnowledgeBase) -> Dict[str, 
         "model": used_model,
         "citations": _to_public_citations(rag_docs),
         "used_context": used_context,
-        "warnings": ["AI responses are for exploratory research only; verify biological claims independently."],
+        "warnings": [
+            "AI responses are for exploratory research only; verify biological claims independently."
+        ],
         "provenance": f"RAG ({len(rag_docs)} local citations) + {provider_label(cfg['base_url'])}",
     }
 

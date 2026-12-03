@@ -171,9 +171,7 @@ export function AiChat() {
           },
           onDelta: (delta) => {
             setChatMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId ? { ...m, content: m.content + delta } : m,
-              ),
+              prev.map((m) => (m.id === assistantId ? { ...m, content: m.content + delta } : m)),
             );
           },
           onDone: () => {
@@ -276,7 +274,11 @@ export function AiChat() {
                 title="Export chat as Markdown"
                 disabled={chatMessages.length === 0}
                 onClick={() =>
-                  download('genomelens-ai-chat.md', formatChatTranscript(chatMessages), 'text/markdown')
+                  download(
+                    'genomelens-ai-chat.md',
+                    formatChatTranscript(chatMessages),
+                    'text/markdown',
+                  )
                 }
               >
                 <Download size={15} />

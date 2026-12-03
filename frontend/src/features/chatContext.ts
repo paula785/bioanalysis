@@ -1,4 +1,11 @@
-import { modules, normalize, vcfRecordCount, type Draft, type Module, type Schema } from '../domain';
+import {
+  modules,
+  normalize,
+  vcfRecordCount,
+  type Draft,
+  type Module,
+  type Schema,
+} from '../domain';
 import type { ChatUiMessage, RunState } from '../state';
 
 export interface StudioContextSnapshot {
@@ -44,10 +51,7 @@ function summarizeDraft(module: Module, draft: Draft, resolved?: Schema['Resolve
   return `${seq.length.toLocaleString()} bp bacterial contig; min_identity=${draft.identity}%, reverse_strand=${draft.reverse}`;
 }
 
-function summarizeRun(
-  module: Module,
-  run: RunState,
-): { summary?: string; badgeDetail?: string } {
+function summarizeRun(module: Module, run: RunState): { summary?: string; badgeDetail?: string } {
   if (run.status !== 'success' || !run.data) return {};
   const data = run.data;
   if (module === 'classifier' && 'predicted_class' in data) {
@@ -77,7 +81,9 @@ function summarizeRun(
     };
   }
   if (module === 'amr' && 'hits' in data) {
-    const hits = data.hits.slice(0, 4).map((h) => `${h.gene_symbol} (${h.identity_pct.toFixed(1)}%, ${h.drug_class})`);
+    const hits = data.hits
+      .slice(0, 4)
+      .map((h) => `${h.gene_symbol} (${h.identity_pct.toFixed(1)}%, ${h.drug_class})`);
     return {
       badgeDetail: `${data.total_hits} AMR hit(s)`,
       summary: `Total full-gene hits=${data.total_hits}, fragments=${(data.fragments ?? []).length}, top_identity=${data.top_identity_pct.toFixed(1)}%${hits.length ? `; hits: ${hits.join('; ')}` : ''}. ${data.interpretation}`,
@@ -86,7 +92,10 @@ function summarizeRun(
   if (module === 'vcf' && 'variants' in data) {
     const preview = data.variants
       .slice(0, 3)
-      .map((v) => `${v.chromosome}:${v.position ?? '?'} ${v.ref_allele}>${v.alt_allele} (${v.status}${v.gene_symbol ? `, ${v.gene_symbol}` : ''})`);
+      .map(
+        (v) =>
+          `${v.chromosome}:${v.position ?? '?'} ${v.ref_allele}>${v.alt_allele} (${v.status}${v.gene_symbol ? `, ${v.gene_symbol}` : ''})`,
+      );
     return {
       badgeDetail: `${data.total_variants} VCF row(s)`,
       summary: `VCF total=${data.total_variants} (scored=${data.scored_count}, unsupported=${data.unsupported_count}, invalid=${data.invalid_count})${preview.length ? `; sample: ${preview.join('; ')}` : ''}.`,
@@ -105,10 +114,17 @@ export function buildChatContext(
     const modMeta = modules.find((m) => m.id === activeModule)!;
     const draft = state.drafts[activeModule];
     const run = state.runs[activeModule];
-    const seq = activeModule === 'generator' || activeModule === 'vcf' ? '' : normalize(draft.sequence);
+    const seq =
+      activeModule === 'generator' || activeModule === 'vcf' ? '' : normalize(draft.sequence);
     const { summary, badgeDetail } = summarizeRun(activeModule, run);
-    const draftSummary = summarizeDraft(activeModule, draft, activeModule === 'mutation' ? state.resolved : undefined);
-    const seqPreview = seq ? `${seq.slice(0, 240)}${seq.length > 240 ? `… (${seq.length} bp total)` : ''}` : undefined;
+    const draftSummary = summarizeDraft(
+      activeModule,
+      draft,
+      activeModule === 'mutation' ? state.resolved : undefined,
+    );
+    const seqPreview = seq
+      ? `${seq.slice(0, 240)}${seq.length > 240 ? `… (${seq.length} bp total)` : ''}`
+      : undefined;
     return {
       context: {
         route: pathname,
@@ -118,7 +134,9 @@ export function buildChatContext(
         sequence_preview: seqPreview,
       },
       badgeLabel: badgeDetail ? `${modMeta.title} · ${badgeDetail}` : modMeta.title,
-      hasContext: Boolean(summary || seq || (activeModule === 'vcf' && vcfRecordCount(draft.sequence) > 0)),
+      hasContext: Boolean(
+        summary || seq || (activeModule === 'vcf' && vcfRecordCount(draft.sequence) > 0),
+      ),
     };
   }
 

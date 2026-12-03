@@ -34,9 +34,9 @@ def test_rag_retrieval_precision(query, expected_prefix):
     assert kb.document_count >= 35
     results = kb.retrieve(query, top_k=3)
     assert results, f"Expected RAG results for {query!r}"
-    assert any(r["id"] == expected_prefix for r in results), (
-        f"Expected {expected_prefix} in top 3 for {query!r}, got {[r['id'] for r in results]}"
-    )
+    assert any(
+        r["id"] == expected_prefix for r in results
+    ), f"Expected {expected_prefix} in top 3 for {query!r}, got {[r['id'] for r in results]}"
     for item in results:
         assert "<br" not in item["snippet"].lower()
         assert "<b>" not in item["snippet"].lower()

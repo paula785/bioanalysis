@@ -267,9 +267,7 @@ class GenomicsKnowledgeBase:
         docs.extend(_load_evaluation_docs(self.root))
         self._docs = docs
         if docs:
-            corpus = [
-                f"{d.title}\n{' '.join(d.keywords)}\n{d.category}\n{d.content}" for d in docs
-            ]
+            corpus = [f"{d.title}\n{' '.join(d.keywords)}\n{d.category}\n{d.content}" for d in docs]
             self._vectorizer = TfidfVectorizer(
                 ngram_range=(1, 2),
                 stop_words="english",
@@ -319,7 +317,8 @@ class GenomicsKnowledgeBase:
             specific_matches = [
                 m
                 for m in matched
-                if m not in {"gene", "dna", "rna", "sequence", "model", "human", "variant", "disease"}
+                if m
+                not in {"gene", "dna", "rna", "sequence", "model", "human", "variant", "disease"}
             ]
             if specific_matches:
                 boosts[i] = min(0.45, 0.18 * len(specific_matches))
