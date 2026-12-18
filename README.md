@@ -9,6 +9,27 @@ The baseline models use synthetic training examples. Outputs are exploratory
 model or comparison scores. [Evaluation and release verification](docs/evaluation.md)
 describes the installed assets, benchmark format, and evidence available for each tool.
 
+## Core Modules & Capabilities
+
+| Module / Feature | What it does |
+| --- | --- |
+| **01 Classify** — Sequence Classifier & Motif Attribution | Classifies DNA into `promoter`, `enhancer`, `splice_site`, or `other` using a local 1D-CNN ensemble with bundled pretrained `HyenaDNA` promoter/enhancer models and JASPAR 2024 / vertebrate splice PWMs; computes Input × Gradient saliency, matches high-attribution motifs, and provides an interactive `5,000 bp` active-window slider. |
+| **02 Compare** — Variant / Mutation Comparison | Compares reference vs. single-base SNV sequences via a Siamese Dual-Tower 1D-CNN + delta 3-mer scoring; supports optional continuous coding-frame translation (HGVS protein, Grantham distance, BLOSUM62), frame-aligned windowing, optional Nucleotide Transformer v2 delta, and local/Ensembl variant identifier resolution (`rsID`). |
+| **03 Generate** — Generative DNA Engine | Samples synthetic promoter-like DNA sequences (`1–20` sequences, `100–500 bp`) from a fitted Order-5 Markov Chain with an optional 5-mer seed, automatically scores each sequence with the classifier, and exports FASTA/JSON/CSV. |
+| **04 Screen** — Antibiotic Resistance Screening | Scans bacterial DNA on both forward and reverse strands against 10 public-domain NCBI AMRFinderPlus / CARD reference genes using 15-mer seeds and Biopython local pairwise alignment, separating `≥80%` gene-level hits from partial fragments and chunking contigs over `20,000 bp`. |
+| **05 Inspect VCF** — VCF Batch Inspector | Validates VCF headers and 8-column records conservatively, preserves full alleles/coordinates/sample fields and `CLNSIG` annotations, flags invalid or unmapped rows without guessing coordinates, and batches large VCFs automatically. |
+| **Gene Explorer & 3D Structures** | Explores 5 illustrative human gene loci (`HBB`, `TP53`, `BRCA1`, `CFTR`, `APOE`), runs sliding-window landscape scans (up to `50,000 bp` / `1,000` windows), and loads on-demand AlphaFold 3D PDB protein structures. |
+| **Foundation DNA Models** | Optional local inference for **Nucleotide Transformer v2 (50M)** (`512`-dim embeddings) and **DNABERT-2 (117M)** (`768`-dim embeddings) plus zero-shot variant cosine deltas. |
+| **AI Research Assistant** | Floating collapsible drawer with an offline 51-passage TF-IDF + symbol-boosted genomics RAG engine, SSE streaming via any OpenAI-compatible provider, opt-in workspace context sharing, inline source citations, and Markdown export. |
+
+## Demos, Presentation & Project Materials
+
+- [GenomeLens_3.1_Demo.mp4](GenomeLens_3.1_Demo.mp4) — Walkthrough demo video
+- [GenomeLens_3.1_Promo.mp4](GenomeLens_3.1_Promo.mp4) and [GenomeLens_3.1_Promo_2.mp4](GenomeLens_3.1_Promo_2.mp4) — Promo videos
+- [GenomeLens_3.1_Presentation.pptx](GenomeLens_3.1_Presentation.pptx) — Project presentation deck
+- [PRD and Plan of Work GenomeLens (DNA Sequence Analyzer).pdf](PRD%20and%20Plan%20of%20Work%20GenomeLens%20(DNA%20Sequence%20Analyzer).pdf) — PRD and plan of work
+- [docs/evaluation.md](docs/evaluation.md) — Evaluation and release verification
+
 ## Install and launch
 
 Requirements: Python 3.10 and Node.js 22.12 or newer. The reviewed environment uses
@@ -109,7 +130,7 @@ the complete UTF-8 JSON body, including escaped VCF tabs and line breaks.
 AMR identity is exact nucleotide matches divided by alignment columns including
 gaps. Gene-level hits require at least 80% reference coverage; fragments are listed
 separately. Displayed hit coordinates are **1-based inclusive in the original
-input**, including reverse-strand matches. The five-record collection is
+input**, including reverse-strand matches. The ten-record collection is
 illustrative and does not establish antimicrobial susceptibility.
 
 ## AI Research Assistant & Genomics RAG
@@ -138,6 +159,16 @@ Generation (RAG) engine and any OpenAI-compatible chat completions provider:
   GENOMELENS_AI_TIMEOUT_SECONDS=45
   ```
   Outputs are exploratory research explanations and are not clinical diagnoses.
+
+## REST API Overview
+
+| Category | Endpoints |
+| --- | --- |
+| **Analysis** | `POST /api/validate`, `/api/classify`, `/api/scan`, `/api/mutation`, `/api/generate`, `/api/amr`, `/api/vcf/batch` |
+| **Foundation Models** | `POST /api/foundation/embed`, `/api/foundation/delta`, `/api/dnabert2/embed`, `/api/dnabert2/delta` |
+| **AI Assistant** | `GET /api/chat/status`, `POST /api/chat`, `POST /api/chat/stream` |
+| **External Records** | `POST /api/resolve/variant`, `GET /api/structure/{accession}`, `GET /api/structure/pdb/{accession}` |
+| **Metadata & Reference** | `GET /api/health`, `/api/readiness`, `/api/examples`, `/api/model-card`, `/api/diseases`, `/api/genes`, `/api/genes/{symbol}`, `/api/genome/info` |
 
 ## Architecture and development
 

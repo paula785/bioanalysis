@@ -3,3 +3,6 @@ saved_models/** -text
 *.pt -text
 *.onnx -text
 *.safetensors -text
+*.mp4 -text
+*.pptx -text
+*.pdf -text
