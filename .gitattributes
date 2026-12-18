@@ -6,3 +6,4 @@ saved_models/** -text
 *.mp4 -text
 *.pptx -text
 *.pdf -text
+*.png -text
